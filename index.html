@@ -1138,6 +1138,236 @@
   }
 
 </style>
+<style id="em-mobile-polish-v7">
+/* === Unified Mobile Polish & Drawer Fix v7 === */
+html, body {
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Always keep filter/tab chips sleek single-line horizontal pills */
+.chip-row, .tabs, .tab-bar, .nav-tabs, .filter-tabs, .status-tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  gap: 8px !important;
+  padding: 2px 2px 6px !important;
+  align-items: center !important;
+}
+.chip-row::-webkit-scrollbar,
+.tabs::-webkit-scrollbar,
+.tab-bar::-webkit-scrollbar,
+.nav-tabs::-webkit-scrollbar,
+.filter-tabs::-webkit-scrollbar { display: none !important; }
+
+.chip-row > .chip,
+.chip-row > button,
+.tabs > button,
+.tabs > .tab,
+.tab-bar > button,
+.nav-tabs > button,
+.filter-tabs > button,
+.status-tabs > button,
+.chip {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  width: auto !important;
+  min-width: max-content !important;
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 7px 14px !important;
+  border-radius: 999px !important;
+  line-height: 1.25 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  box-sizing: border-box !important;
+}
+
+/* Tabular numbers everywhere */
+.kpi-val, .em-kpi-val, .stat-num, .score-val, .num {
+  font-variant-numeric: tabular-nums !important;
+}
+
+@media (max-width: 960px) {
+  /* CRITICAL FIX: Override desktop position:relative !important so sidebar drawer
+     NEVER pushes mobile content down by 100vh leaving a giant blank cream gap! */
+  aside.sidebar, #ptSidebar, #stSidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: min(286px, 84vw) !important;
+    max-width: 84vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    z-index: 220 !important;
+    transform: translateX(-104%) !important;
+    transition: transform 0.24s cubic-bezier(.4,0,.2,1) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.24) !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  aside.sidebar.open,
+  aside.sidebar.is-open,
+  aside.sidebar.mobile-open,
+  #ptSidebar.open,
+  #ptSidebar.is-open,
+  #ptSidebar.mobile-open,
+  #stSidebar.open,
+  #stSidebar.is-open,
+  #stSidebar.mobile-open {
+    transform: translateX(0) !important;
+  }
+
+  /* Hide desktop collapse hinge button on mobile */
+  .em-sb-hinge, #emSbHinge, .sidebar-hinge {
+    display: none !important;
+  }
+
+  /* Reset outer shell cleanly edge-to-edge on mobile */
+  body {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #f4f6f2 !important;
+  }
+  .app, .app-shell, .layout, .portal-shell, .shell {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #f4f6f2 !important;
+  }
+
+  /* Crisp sticky mobile topbars */
+  .mobile-topbar, .pt-mobile-topbar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 120 !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid #e5ebe6 !important;
+    padding: 10px 14px !important;
+    margin: 0 !important;
+  }
+  .em-topbar {
+    border-radius: 14px !important;
+    padding: 10px 13px !important;
+    margin: 0 0 12px 0 !important;
+    gap: 10px !important;
+    box-shadow: 0 2px 10px rgba(26, 42, 35, 0.06) !important;
+  }
+
+  /* Comfortable main content padding with iOS safe-area bottom */
+  .main, .main-area, main.content, .page-wrap {
+    padding: 12px 14px max(24px, env(safe-area-inset-bottom)) !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Refined hero card */
+  .em-hero, .hero-banner, .hero-card {
+    border-radius: 18px !important;
+    padding: 16px 16px !important;
+    margin-bottom: 12px !important;
+  }
+  .em-hero h1, .em-hero h2, .hero-banner h1, .hero-banner h2 {
+    font-size: 18px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Prevent cramped multi-column inputs cutting off Thai school names */
+  .filter-bar, .filter-row, .info-grid, .form-grid {
+    gap: 10px !important;
+    padding: 12px !important;
+    border-radius: 16px !important;
+  }
+  .info-grid .field:first-child,
+  .filter-bar .field:first-child {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Sleek compact KPI cards */
+  .kpi-grid, .kpi-row, .stats-grid, .summary-grid {
+    gap: 8px !important;
+  }
+  .kpi-card, .em-kpi-card, .stat-card {
+    padding: 12px 12px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(26, 42, 35, 0.05) !important;
+    border: 1px solid #e6ece7 !important;
+  }
+
+  /* Assignment & table-card rows on mobile */
+  .assign-card, .card, .panel, .section-card {
+    border-radius: 16px !important;
+    border: 1px solid #e5ebe6 !important;
+    box-shadow: 0 2px 10px rgba(26, 42, 35, 0.04) !important;
+  }
+  .btn, button.primary, button.secondary {
+    border-radius: 12px !important;
+    min-height: 38px !important;
+  }
+  input, select, textarea {
+    font-size: 15px !important; /* prevents iOS Safari auto-zoom on focus */
+    border-radius: 11px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .filter-bar, .filter-row {
+    grid-template-columns: 1fr !important;
+  }
+  .em-topbar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .em-topbar .em-title, .em-topbar h1 {
+    font-size: 15px !important;
+  }
+  .chip-row > .chip, .chip-row > button, .chip {
+    padding: 6px 13px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+/* Fix mobile drawer open class if JS toggles body class */
+@media (max-width: 960px) {
+  body.sidebar-open aside.sidebar,
+  body.sidebar-open #ptSidebar,
+  body.sidebar-open #stSidebar,
+  body.menu-open aside.sidebar,
+  body.menu-open #ptSidebar,
+  body.menu-open #stSidebar,
+  body.nav-open aside.sidebar,
+  body.nav-open #ptSidebar,
+  body.nav-open #stSidebar {
+    transform: translateX(0) !important;
+  }
+}
+</style>
 </head>
 <body>
   <div class="page-wrap">
