@@ -1632,6 +1632,88 @@ html, body {
   }
 }
 </style>
+<style id="em-floating-dock-v11">
+/* Remove bulky Classroom Hub gradient hero banner on both teacher & student */
+.em-hero, .em-hero-banner { display: none !important; }
+
+/* Floating Pill Bottom Dock (Mobile & Tablet <= 1024px) — Real Classroom Hub Palette */
+#emFloatingDock {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .main, .main-area, main.content, .page-wrap {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+  }
+  #emFloatingDock {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 180;
+    padding: 6px 7px;
+    border-radius: 999px;
+    background: rgba(30, 63, 51, 0.94); /* Classroom Hub deep forest green */
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 36px -8px rgba(18, 38, 30, 0.42), 0 4px 12px rgba(0, 0, 0, 0.12);
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #emFloatingDock::-webkit-scrollbar { display: none; }
+  #emFloatingDock .em-dock-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.80);
+    font-family: 'IBM Plex Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #emFloatingDock .em-dock-btn svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    stroke: currentColor;
+  }
+  #emFloatingDock .em-dock-btn:active {
+    transform: scale(0.96);
+  }
+  #emFloatingDock .em-dock-btn.active {
+    background: #d97736; /* Classroom Hub signature warm orange */
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(217, 119, 54, 0.36);
+  }
+}
+@media (max-width: 390px) {
+  #emFloatingDock .em-dock-btn {
+    padding: 9px 10px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  #emFloatingDock .em-dock-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+</style>
 </head>
 <body>
   <input id="appBaseUrl" type="hidden" value="">
@@ -3391,6 +3473,55 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
   } else {
     initHinge();
   }
+})();
+</script>
+<script id="em-floating-dock-js-v11">
+(function() {
+  var items = [
+    { idx: 0, label: 'งานของฉัน', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>' },
+    { idx: 1, label: 'มาเรียน', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>' },
+    { idx: 2, label: 'คะแนน', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>' },
+    { idx: 3, label: 'โปรไฟล์', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>' }
+  ];
+  function initDock() {
+    if (document.getElementById('emFloatingDock')) return;
+    var dock = document.createElement('nav');
+    dock.id = 'emFloatingDock';
+    dock.setAttribute('aria-label', 'เมนูลัด');
+    var navs = document.querySelectorAll('#stSidebar .nav-item');
+    items.forEach(function(it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'em-dock-btn';
+      b.setAttribute('data-nav-idx', String(it.idx));
+      b.innerHTML = it.icon + '<span>' + it.label + '</span>';
+      b.addEventListener('click', function() {
+        var target = document.querySelectorAll('#stSidebar .nav-item')[it.idx];
+        if (target) target.click();
+        syncActive();
+      });
+      dock.appendChild(b);
+    });
+    document.body.appendChild(dock);
+    function syncActive() {
+      var list = document.querySelectorAll('#stSidebar .nav-item');
+      var activeIdx = 0;
+      list.forEach(function(el, i) { if (el.classList.contains('active')) activeIdx = i; });
+      dock.querySelectorAll('.em-dock-btn').forEach(function(b) {
+        b.classList.toggle('active', Number(b.getAttribute('data-nav-idx')) === activeIdx);
+      });
+    }
+    syncActive();
+    var sb = document.getElementById('stSidebar');
+    if (sb && window.MutationObserver) {
+      new MutationObserver(syncActive).observe(sb, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    }
+    if (navs && navs.length) {
+      navs.forEach(function(n) { n.addEventListener('click', function() { setTimeout(syncActive, 20); }); });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDock);
+  else initDock();
 })();
 </script>
 </body>
