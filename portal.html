@@ -2418,6 +2418,243 @@ html, body {
   }
 }
 </style>
+<style id="em-ivory-olive-v15">
+/* === v15 Exact Reference Theme: Warm Ivory #F9F7F1 · Soft Sage #E6EBE4 · Deep Olive #374133 · Warm Gold #EED27B === */
+:root {
+  --em-ivory: #f9f7f1;
+  --em-sage: #e6ebe4;
+  --em-sage-soft: #eff2ed;
+  --em-pill: #e7e8e1;
+  --em-olive: #374133;
+  --em-olive-mid: #4e5848;
+  --em-muted: #7d8377;
+  --em-gold: #eed27b;
+  --em-white: #ffffff;
+  --em-line: #ecebe4;
+}
+
+/* Remove old clashing glass/gradient banners completely to match reference cleanly */
+.em-hero, .em-hero-banner, .em-topbar, .em-glass-banner {
+  display: none !important;
+}
+
+/* Warm Ivory Canvas with subtle golden contour arcs in the top corner */
+html, body {
+  background-color: var(--em-ivory) !important;
+  color: var(--em-olive) !important;
+}
+body, .app, .app-shell, .layout, .portal-shell, .shell {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='220' viewBox='0 0 360 220' fill='none'%3E%3Cpath d='M170 -20 C195 65 255 110 380 120' stroke='%23e5d9b6' stroke-width='1.2' opacity='0.8'/%3E%3Cpath d='M210 -20 C228 50 280 90 380 95' stroke='%23e5d9b6' stroke-width='1.1' opacity='0.65'/%3E%3Cpath d='M130 -20 C155 82 228 138 380 154' stroke='%23e5d9b6' stroke-width='1' opacity='0.5'/%3E%3C/svg%3E") no-repeat top right,
+    var(--em-ivory) !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+/* Desktop Sidebar aligned to exact Warm Ivory + Olive palette */
+aside.sidebar, #ptSidebar, #stSidebar {
+  background: var(--em-white) !important;
+  border-right: 1px solid var(--em-line) !important;
+}
+#ptSidebar .nav-item, #stSidebar .nav-item, aside.sidebar .nav-item {
+  color: var(--em-muted) !important;
+  border-radius: 14px !important;
+  font-weight: 500 !important;
+}
+#ptSidebar .nav-item.active, #stSidebar .nav-item.active, aside.sidebar .nav-item.active {
+  background: var(--em-olive) !important;
+  color: var(--em-white) !important;
+  border: none !important;
+  font-weight: 600 !important;
+}
+#ptSidebar .nav-item.active svg, #stSidebar .nav-item.active svg {
+  stroke: var(--em-gold) !important;
+}
+
+/* Clean minimal page header (matches "Profile / Connection / Schedule" in reference) */
+.page-head h1, .page-head h2, .section-head h2, h1, h2 {
+  color: var(--em-olive) !important;
+  letter-spacing: -0.02em !important;
+}
+.page-head p, .page-head .sub {
+  color: var(--em-muted) !important;
+}
+
+/* Soft Sage-Gray Container Tray for Filters (matches reference #E6EBE4 rounded panel) */
+.filter-bar, .filter-row {
+  background: var(--em-sage) !important;
+  border: none !important;
+  border-radius: 24px !important;
+  box-shadow: none !important;
+  padding: 14px !important;
+}
+.filter-bar label, .filter-row label {
+  color: var(--em-olive-mid) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+}
+.filter-bar input, .filter-bar select,
+.filter-row input, .filter-row select {
+  background: var(--em-white) !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  color: var(--em-olive) !important;
+  box-shadow: 0 2px 8px rgba(55, 65, 51, 0.04) !important;
+}
+.filter-bar input:focus, .filter-bar select:focus,
+.filter-row input:focus, .filter-row select:focus {
+  outline: none !important;
+  border-color: var(--em-olive) !important;
+  box-shadow: 0 0 0 3px rgba(55, 65, 51, 0.08) !important;
+}
+
+/* Crisp White Nested KPI Cards (matches "New Connect 34 / Request 25" in reference) */
+.kpi-card, .em-kpi-card, .stat-card {
+  background: var(--em-white) !important;
+  border: none !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 24px -14px rgba(55, 65, 51, 0.14) !important;
+}
+.kpi-label, .em-kpi-label {
+  color: var(--em-muted) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+.kpi-val, .em-kpi-val, .stat-num {
+  color: var(--em-olive) !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Clean Floating White Content & Assignment Cards (zero harsh borders) */
+.card, .panel, .section-card, .assign-card {
+  background: var(--em-white) !important;
+  border: none !important;
+  border-radius: 22px !important;
+  box-shadow: 0 10px 30px -16px rgba(55, 65, 51, 0.12) !important;
+}
+
+/* Soft Sand-Sage Filter Pills (matches "Figma / Startup / UIX Design" in reference) */
+.chip-row > .chip, .chip-row > button, .chip {
+  background: var(--em-pill) !important;
+  border: none !important;
+  color: var(--em-olive-mid) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+.chip-row > .chip.active, .chip-row > button.active, .chip.active {
+  background: var(--em-olive) !important;
+  color: var(--em-white) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 6px 14px -6px rgba(55, 65, 51, 0.35) !important;
+}
+
+/* Primary & Secondary Buttons aligned to Deep Olive */
+.btn.primary, button.primary {
+  background: var(--em-olive) !important;
+  color: var(--em-white) !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 16px -8px rgba(55, 65, 51, 0.42) !important;
+}
+.btn, button.secondary {
+  background: var(--em-white) !important;
+  color: var(--em-olive) !important;
+  border: 1px solid var(--em-line) !important;
+  border-radius: 14px !important;
+}
+
+/* Exact Floating Dark Olive Bottom Dock (matches left screen in reference!) */
+@media (max-width: 1024px) {
+  .main, .main-area, main.content, .page-wrap {
+    padding: 18px 16px calc(102px + env(safe-area-inset-bottom)) !important;
+  }
+  .filter-bar, .filter-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px 10px !important;
+    padding: 12px !important;
+    margin-bottom: 14px !important;
+  }
+  .filter-bar .field:last-child,
+  .filter-row .field:last-child {
+    grid-column: 1 / -1 !important;
+  }
+  .filter-bar .field:first-child,
+  .info-grid .field:first-child {
+    grid-column: auto !important;
+  }
+  .filter-bar input, .filter-bar select,
+  .filter-row input, .filter-row select {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 6px 11px !important;
+    font-size: 13.5px !important;
+  }
+  .kpi-card, .em-kpi-card, .stat-card {
+    padding: 14px 12px !important;
+  }
+  .kpi-val, .em-kpi-val, .stat-num {
+    font-size: 25px !important;
+  }
+
+  #emFloatingDock {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    transform: none !important;
+    margin: 0 auto !important;
+    max-width: 440px !important;
+    bottom: max(14px, env(safe-area-inset-bottom)) !important;
+    z-index: 210 !important;
+    padding: 10px 14px !important;
+    border-radius: 22px !important;
+    background: #374133 !important; /* Exact Deep Olive from reference */
+    border: none !important;
+    box-shadow: 0 18px 38px -12px rgba(42, 50, 38, 0.48) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  #emFloatingDock .em-dock-btn {
+    background: transparent !important;
+    color: rgba(255, 255, 255, 0.36) !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    gap: 7px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+  }
+  #emFloatingDock .em-dock-btn svg {
+    width: 19px !important;
+    height: 19px !important;
+    stroke: currentColor !important;
+  }
+  /* Inactive buttons show crisp minimal icon only (just like left screen in reference!) */
+  #emFloatingDock .em-dock-btn:not(.active) span {
+    display: none !important;
+  }
+  /* Active button expands to show warm gold #EED27B icon + crisp white label! */
+  #emFloatingDock .em-dock-btn.active {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    padding: 8px 14px !important;
+    box-shadow: none !important;
+  }
+  #emFloatingDock .em-dock-btn.active svg {
+    stroke: #eed27b !important; /* Exact Warm Gold from reference */
+  }
+  #emFloatingDock .em-dock-btn.active span {
+    display: inline !important;
+  }
+}
+</style>
 </head>
 <body>
   <!-- Login View (Email + PIN once) -->
