@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบติดตามงานนักเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef4ef;
+      --surface: #FFFFFF;
+      --surface-muted: #e4ede6;
+      --border: #d5e2d8;
+      --border-strong: #b9cbbd;
+      --text: #1f3a2e;
+      --text-secondary: #3a5045;
+      --text-muted: #566b60;
+      --ink: #1f3a2e;
+      --success: #15803D;
+      --success-soft: #F0FDF4;
+      --success-border: #BBF7D0;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'IBM Plex Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== App Shell (matching Portal.html template) ===== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      padding: 0 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .nav-item:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--surface-muted);
+      border-color: var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .sidebar-foot {
+      border-top: 1px solid var(--border);
+      padding: 12px 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .user-name { font-size: 13.5px; font-weight: 600; color: var(--text); }
+    .user-meta { font-size: 12px; color: var(--text-muted); }
+
+    .main-area {
+      padding: 20px 24px 40px;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .page-head h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .page-head p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ===== Locked Identity + Searchable Course Bar (matching Portal.html filter bar) ===== */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 1.2fr 0.75fr 0.55fr 1.4fr;
+      gap: 10px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .form-control {
+      width: 100%;
+      height: 38px;
+      padding: 0 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+    textarea.form-control {
+      height: auto;
+      padding: 9px 11px;
+      resize: vertical;
+    }
+    .form-control.locked {
+      background: var(--surface-muted);
+      color: var(--text);
+      border-color: var(--border);
+      cursor: default;
+      user-select: text;
+    }
+
+    /* Searchable Course Combobox */
+    .combo-wrap { position: relative; }
+    .combo-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+    }
+    .combo-input:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+    .combo-toggle {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 34px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .combo-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 40;
+      padding: 4px;
+    }
+    .combo-opt {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .combo-opt:hover { background: var(--surface-muted); }
+    .combo-opt.active { background: var(--ink); color: #FFFFFF; font-weight: 600; }
+
+    /* ===== Buttons, Chips, Badges, Tables ===== */
+    .btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn:hover { background: var(--surface-muted); }
+    .btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .btn-primary:hover { background: #1E293B; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .kpi-value { font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.1; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .badge.ok { color: var(--success); background: var(--success-soft); border-color: var(--success-border); }
+    .badge.warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-border); }
+    .badge.miss { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-border); }
+
+    .table-wrap { overflow-x: auto; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    table.data-table th {
+      text-align: left;
+      padding: 10px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    table.data-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      vertical-align: middle;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    table.data-table tbody tr:hover { background: var(--bg); }
+
+    .row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .row-item:last-child { border-bottom: none; }
+
+    .alert {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      background: var(--surface);
+    }
+    .alert.err { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
+    .alert.ok { border-color: var(--success-border); background: var(--success-soft); color: var(--success); }
+
+    /* ===== Assignment Modal (matching Portal.html Review Modal) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: min(680px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .thumb-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .thumb-item {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .member-list {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px 10px;
+      background: var(--bg);
+      margin-top: 6px;
+    }
+    .member-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    .member-row:last-child { border-bottom: none; }
+    .cmt-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 8px;
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cmt-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+    .preview-img {
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    /* ===== Mobile Drawer + Topbar + Confirm Modal ===== */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .app-shell, .main-area { min-width: 0; max-width: 100%; }
+    .mobile-topbar { display: none; }
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 23, 42, 0.38);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sidebar-close-btn {
+      display: none; border: 1px solid var(--border); background: #fff;
+      color: var(--text); border-radius: 8px; width: 32px; height: 32px;
+      font-size: 18px; line-height: 1; cursor: pointer; align-items: center; justify-content: center;
+    }
+    .confirm-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .confirm-card {
+      width: 100%; max-width: 340px; background: #FFFFFF;
+      border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+    .confirm-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--text); }
+    .confirm-text { margin: 0 0 18px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .btn-danger {
+      background: #DC2626; color: #FFFFFF; border: 1px solid #DC2626;
+    }
+    .btn-danger:hover { background: #B91C1C; border-color: #B91C1C; }
+
+    @media (max-width: 900px) {
+      .app-shell { display: block; }
+      .mobile-topbar {
+        display: flex; align-items: center; gap: 12px;
+        position: sticky; top: 0; z-index: 80;
+        background: #FFFFFF; border-bottom: 1px solid var(--border);
+        padding: 10px 14px;
+      }
+      .hamburger-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 38px; height: 38px; border-radius: 10px;
+        border: 1px solid var(--border); background: #FFFFFF; color: var(--text);
+        font-size: 20px; line-height: 1; cursor: pointer; flex: 0 0 auto;
+      }
+      .sidebar {
+        position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+        width: 272px; max-width: 82vw; height: 100vh;
+        background: #FFFFFF; border-right: 1px solid var(--border);
+        padding: 18px 14px;
+        display: flex; flex-direction: column;
+        transform: translateX(-105%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.14);
+      }
+      .sidebar.drawer-open { transform: translateX(0); }
+      .brand { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-bottom: 12px; margin-bottom: 12px; }
+      .sidebar-close-btn { display: inline-flex; }
+      .nav-group { display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
+      .nav-item { width: 100%; text-align: left; }
+      .sidebar-foot { display: block; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+      .main-area { padding: 14px 12px 32px; }
+      .page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+      .page-head h1 { font-size: 20px; margin: 0; }
+      .page-head p { font-size: 12.5px; margin: 2px 0 0; }
+      .page-head #refreshBtn { flex: 0 0 auto; white-space: nowrap; height: 34px; padding: 0 12px; font-size: 12.5px; }
+      .filter-bar { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .filter-bar .field-course { grid-column: 1 / -1; }
+      .kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .kpi-card { min-width: 0; padding: 12px 10px; }
+      .kpi-label { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .kpi-value { font-size: 22px; }
+      .hide-mobile { display: none; }
+    }
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px 14px; background: var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 14px; padding: 28px 24px;
+    }
+    .login-title { margin: 0 0 6px; font-size: 20px; font-weight: 700; color: var(--text); }
+    .login-sub { margin: 0 0 18px; font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+    .login-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .login-field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .login-field input {
+      width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0 12px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text);
+    }
+    .login-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: #788f83; font-size: 12px; }
+    .login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .btn-line-login {
+      display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      background: #06C755; color: #FFFFFF; border: none; border-radius: 8px; padding: 10px 14px;
+      font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+    }
+    .btn-line-login:hover { opacity: 0.94; }
+    .login-foot { margin-top: 16px; text-align: center; font-size: 12.5px; color: var(--text-muted); }
+    .login-foot a { color: var(--text); font-weight: 600; text-decoration: none; }
+    .login-foot a:hover { text-decoration: underline; }
+
+
+    .st-action-btn {
+      white-space: nowrap; flex-shrink: 0;
+      min-height: 34px; height: auto; padding: 6px 14px;
+      font-size: 12.5px; line-height: 1.2;
+    }
+    @media (max-width: 960px) {
+      .sidebar { height: 100vh; height: 100dvh; overflow-y: auto; }
+      .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+    @media (max-width: 640px) {
+      .table-wrap { overflow-x: visible; border: none; background: transparent; }
+      .data-table, .data-table tbody { display: block; width: 100%; }
+      .data-table thead { display: none; }
+      .data-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "title title"
+          "due score"
+          "status action";
+        align-items: center;
+        gap: 8px 10px;
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 13px 14px;
+        margin-bottom: 10px;
+      }
+      .data-table tbody td {
+        display: block; padding: 0; border: none; text-align: left !important;
+        min-width: 0; white-space: normal;
+      }
+      .data-table tbody td.hide-mobile { display: none !important; }
+      .data-table tbody td:nth-child(1) { grid-area: title; font-size: 14px; line-height: 1.4; }
+      .data-table tbody td:nth-child(3) { grid-area: due; font-size: 12px; }
+      .data-table tbody td:nth-child(3)::before { content: "กำหนดส่ง: "; color: var(--text-muted); }
+      .data-table tbody td:nth-child(4) { grid-area: status; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+      .data-table tbody td:nth-child(5) { grid-area: score; text-align: right !important; font-size: 13px; white-space: nowrap; }
+      .data-table tbody td:nth-child(6) { grid-area: action; text-align: right !important; }
+      .data-table tbody td[colspan] {
+        grid-column: 1 / -1; text-align: center !important; padding: 20px 10px;
+      }
+      .st-action-btn { min-height: 36px; padding: 6px 16px; font-size: 13px; }
+    }
+  @media print { #quizAttemptModal, body { display: none !important; } }
+  </style>
+  <script src="./api.js"></script>
+  <script>
+    (function hydrateCfParams() {
+      const p = new URLSearchParams(window.location.search);
+      window.addEventListener('DOMContentLoaded', () => {
+        const uidEl = document.getElementById('initUid');
+        const aidEl = document.getElementById('initAid');
+        const baseEl = document.getElementById('appBaseUrl');
+        if (baseEl && !baseEl.value) baseEl.value = window.location.origin;
+        if (uidEl && !uidEl.value && p.get('uid')) uidEl.value = p.get('uid');
+        if (aidEl && !aidEl.value && p.get('aid')) aidEl.value = p.get('aid');
+      });
+    })();
+  </script>
+
+<style id="emedley-sage-theme">
+  :root {
+    --bg: #eff3ee !important;
+    --surface: #ffffff !important;
+    --surface-soft: #f6f8f5 !important;
+    --surface-muted: #e8efe9 !important;
+    --border: #e3e8e2 !important;
+    --border-hover: #c5d3c8 !important;
+    --border-strong: #c8d4ca !important;
+    --text: #1c2b24 !important;
+    --ink: #1c2b24 !important;
+    --text-secondary: #4a5e54 !important;
+    --text-muted: #708078 !important;
+    --primary: #2d6a4f !important;
+    --primary-hover: #23553f !important;
+    --primary-soft: #eaf4ee !important;
+    --primary-border: #bfd8c8 !important;
+    --accent-warm: #d97736 !important;
+    --accent-warm-soft: #fff2e6 !important;
+    --accent-warm-border: #f7d9bd !important;
+    --success: #256f4d !important;
+    --success-soft: #e6f5ed !important;
+    --success-border: #b6dec9 !important;
+    --warn: #c46a24 !important;
+    --warn-soft: #fff3e6 !important;
+    --warn-border: #f5d3b2 !important;
+    --danger: #b93838 !important;
+    --danger-soft: #fef0f0 !important;
+    --danger-border: #f2c9c9 !important;
+  }
+
+  /* Emedley Signature Soft Beige-to-Sage Outer Backdrop */
+  html, body {
+    background: linear-gradient(155deg, #f3ece0 0%, #eff2eb 44%, #c4d8cb 100%) !important;
+    background-attachment: fixed !important;
+    color: #1c2b24 !important;
+    overflow-x: hidden !important;
+    margin: 0;
+  }
+
+  /* Floating Rounded White App Frame (Desktop) */
+  .app, .app-shell, .layout, .portal-shell, .shell {
+    background: #fcfdfc !important;
+    border-radius: 24px !important;
+    margin: 14px auto !important;
+    max-width: 1400px !important;
+    width: calc(100% - 28px) !important;
+    min-height: calc(100vh - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 24px 60px -24px rgba(28, 43, 36, 0.16) !important;
+    overflow: hidden !important;
+  }
+
+  .main, .main-area {
+    background: #f9fbf9 !important;
+    padding: 20px 24px 28px !important;
+  }
+
+  /* Emedley Left White Sidebar */
+  aside.sidebar, #ptSidebar, #stSidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #ecefe9 !important;
+    box-shadow: none !important;
+  }
+
+  #ptSidebar .nav-item, #stSidebar .nav-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    color: #4b5e54 !important;
+    border: 1px solid transparent !important;
+    transition: all .15s ease !important;
+  }
+  #ptSidebar .nav-item::before, #stSidebar .nav-item::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #cdd8d0;
+    flex-shrink: 0;
+  }
+  #ptSidebar .nav-item:hover:not(.active), #stSidebar .nav-item:hover:not(.active) {
+    background: #f4f7f4 !important;
+    color: #1c2b24 !important;
+  }
+  #ptSidebar .nav-item.active, #stSidebar .nav-item.active,
+  .sidebar .nav-item.active, .nav-item.active {
+    background: #fff2e6 !important;
+    color: #d97736 !important;
+    border: 1px solid #f7d9bd !important;
+    font-weight: 700 !important;
+  }
+  #ptSidebar .nav-item.active::before, #stSidebar .nav-item.active::before {
+    background: #d97736 !important;
+    width: 8px; height: 8px;
+    box-shadow: 0 0 0 4px rgba(217, 119, 54, 0.14);
+  }
+
+  /* Emedley Warm-Tan -> Deep-Sage Hero Banner */
+  .em-hero {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    background: linear-gradient(106deg, #c7a570 0%, #9fa67b 38%, #548466 74%, #2b6448 100%) !important;
+    border-radius: 20px !important;
+    padding: 20px 26px !important;
+    margin-bottom: 18px !important;
+    color: #ffffff !important;
+    min-height: 118px !important;
+    max-height: 148px !important;
+    overflow: hidden !important;
+    box-shadow: 0 12px 26px -14px rgba(43, 100, 72, 0.42) !important;
+  }
+  .em-hero-text { min-width: 0 !important; flex: 1 !important; }
+  .em-hero-eyebrow {
+    font-size: 11px !important; font-weight: 700 !important;
+    color: rgba(255,255,255,0.92) !important;
+    margin-bottom: 5px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  .em-hero-title {
+    margin: 0 !important; font-size: 19px !important; font-weight: 700 !important;
+    line-height: 1.32 !important; color: #ffffff !important;
+  }
+  .em-hero-cta {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important;
+    margin-top: 10px !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    color: #1c2b24 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border: none !important;
+    text-decoration: none !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08) !important;
+  }
+  .em-hero-sub {
+    margin: 4px 0 0 !important; font-size: 12.5px !important; color: rgba(255,255,255,0.88) !important;
+  }
+  .em-hero-art {
+    width: 152px !important; height: 84px !important;
+    max-width: 152px !important; max-height: 84px !important;
+    flex-shrink: 0 !important; display: block !important;
+  }
+
+  /* Emedley White Cards with Soft Rounded Corners */
+  .card, .panel, .kpi, .kpi-card, .stat-card, .login-card, .auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e8ece7 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 16px -8px rgba(28, 43, 36, 0.06) !important;
+  }
+  .panel-head {
+    background: #fbfcfb !important;
+    border-bottom: 1px solid #ecefe9 !important;
+    border-radius: 18px 18px 0 0 !important;
+  }
+
+  /* 4 KPI Cards — Signature Emedley Colored Accent Top/Left */
+  .kpi, .kpi-card {
+    position: relative !important;
+    padding: 16px 18px !important;
+  }
+  .kpi::after, .kpi-card::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 14px !important; right: 14px !important;
+    width: 10px !important; height: 10px !important;
+    border-radius: 50% !important;
+    background: #f59e5a !important;
+  }
+  .kpi:nth-child(2)::after, .kpi-card:nth-child(2)::after { background: #3b8d69 !important; }
+  .kpi:nth-child(3)::after, .kpi-card:nth-child(3)::after { background: #1e2a24 !important; }
+  .kpi:nth-child(4)::after, .kpi-card:nth-child(4)::after { background: #22c55e !important; }
+  .kpi-value {
+    color: #1c2b24 !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .kpi-label {
+    color: #6f8077 !important;
+    font-weight: 600 !important;
+  }
+
+  /* Index.html .hero — Soft Clean Light Sage Card (Crisp readable dark text) */
+  .hero {
+    background: linear-gradient(122deg, #f3ece0 0%, #eff4ee 55%, #dfece3 100%) !important;
+    border: 1px solid #dbe6dc !important;
+    border-radius: 20px !important;
+    padding: 28px 28px 24px !important;
+    color: #1c2b24 !important;
+    box-shadow: none !important;
+  }
+  .hero *, .hero h1, .hero h2, .hero p { color: #1c2b24 !important; }
+  .hero .btn-primary, .hero a.btn-primary {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #ffffff !important;
+  }
+  .hero .btn-line, .hero a.btn-line, .hero a[href*="line.me"] {
+    background: #06c755 !important; border-color: #06c755 !important; color: #ffffff !important;
+  }
+  .hero .btn-outline, .hero a.btn-outline {
+    background: #ffffff !important; border-color: #cbd8ce !important; color: #1c2b24 !important;
+  }
+
+  /* Buttons & Active Filter Pills */
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger) {
+    background: #2d6a4f !important;
+    border-color: #2d6a4f !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+  }
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger):hover {
+    background: #23553f !important;
+    border-color: #23553f !important;
+  }
+  .btn-outline {
+    background: #ffffff !important;
+    border-color: #d2ddd4 !important;
+    color: #2a4236 !important;
+    border-radius: 12px !important;
+  }
+  .rev-chip.active, .pt-seg-btn.active {
+    background: #2d6a4f !important;
+    border-color: #2d6a4f !important;
+    color: #ffffff !important;
+  }
+  .rev-chip { border-radius: 999px !important; }
+
+  /* Pill Inputs */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    border-color: #d4dfd6 !important;
+    border-radius: 12px !important;
+    background-color: #fafcfa !important;
+    color: #1c2b24 !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #2d6a4f !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.14) !important;
+    outline: none !important;
+  }
+
+  th {
+    background: #f5f8f5 !important;
+    color: #4a5e54 !important;
+    border-bottom: 1px solid #e3e8e2 !important;
+  }
+  td { border-bottom: 1px solid #eef2ee !important; }
+
+  /* Mobile Tidy Layout (<= 768px) */
+  .pt-mobile-topbar, .mobile-topbar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid #e3e8e2 !important;
+  }
+  @media (max-width: 768px) {
+    .app, .app-shell, .layout, .portal-shell, .shell {
+      border-radius: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .main, .main-area { padding: 12px 12px 24px !important; }
+    .em-hero { padding: 16px !important; min-height: auto !important; max-height: none !important; border-radius: 16px !important; }
+    .em-hero-title { font-size: 16px !important; }
+    .em-hero-art { display: none !important; }
+    .hero { padding: 18px 16px !important; }
+    .kpi, .kpi-card { padding: 13px 14px !important; }
+    .btn { min-height: 40px; }
+    .tabs, .tab-bar, .nav-tabs, .chip-row {
+      overflow-x: auto !important; flex-wrap: nowrap !important;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .table-wrap, .table-responsive, .table-container {
+      overflow-x: auto !important; -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+
+<style id="emedley-real-cards">
+  .em-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+    margin-bottom: 16px !important;
+  }
+  .em-kpi-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 18px !important;
+    padding: 16px 18px 18px !important;
+    box-shadow: 0 6px 20px -12px rgba(28, 43, 36, 0.10) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    transition: transform .15s ease, box-shadow .15s ease !important;
+  }
+  .em-kpi-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 12px 28px -14px rgba(28, 43, 36, 0.15) !important;
+  }
+  .em-kpi-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 8px !important;
+  }
+  .em-ico {
+    width: 36px !important; height: 36px !important;
+    border-radius: 50% !important;
+    display: grid !important; place-items: center !important;
+    color: #ffffff !important;
+    flex-shrink: 0 !important;
+  }
+  .em-ico svg { width: 18px !important; height: 18px !important; display: block !important; }
+  .em-ico-peach { background: #f29d5e !important; box-shadow: 0 6px 14px -6px rgba(242,157,94,0.65) !important; }
+  .em-ico-sage  { background: #3b8563 !important; box-shadow: 0 6px 14px -6px rgba(59,133,99,0.65) !important; }
+  .em-ico-dark  { background: #1d2a24 !important; box-shadow: 0 6px 14px -6px rgba(29,42,36,0.55) !important; }
+  .em-ico-green { background: #26b864 !important; box-shadow: 0 6px 14px -6px rgba(38,184,100,0.65) !important; }
+  .em-pill {
+    font-size: 11px !important; font-weight: 700 !important;
+    padding: 4px 9px !important; border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+  .em-pill-sage  { background: #e9f5ee !important; color: #28704f !important; }
+  .em-pill-peach { background: #fff2e6 !important; color: #c96a2b !important; }
+  .em-pill-blue  { background: #eaf3f7 !important; color: #2d6f89 !important; }
+  .em-pill-warn  { background: #fff0ed !important; color: #c04a3b !important; }
+  .em-kpi-card .kpi-label { font-size: 12.5px !important; color: #6c7d74 !important; font-weight: 600 !important; }
+  .em-kpi-card .kpi-value { font-size: 26px !important; color: #1c2b24 !important; font-weight: 800 !important; line-height: 1.15 !important; letter-spacing: -0.02em !important; }
+  .kpi::after, .kpi-card::after { display: none !important; content: none !important; }
+  .charts-grid {
+    display: grid !important;
+    grid-template-columns: 1.45fr 1fr !important;
+    gap: 14px !important;
+    margin-bottom: 16px !important;
+  }
+  .chart-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 18px !important;
+    padding: 18px 20px !important;
+    box-shadow: 0 6px 20px -12px rgba(28, 43, 36, 0.08) !important;
+  }
+  .chart-title {
+    font-size: 14.5px !important; font-weight: 700 !important;
+    color: #1c2b24 !important; margin-bottom: 12px !important;
+  }
+  .risk-config-bar {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 16px !important;
+    padding: 12px 16px !important;
+    margin-bottom: 16px !important;
+    box-shadow: 0 4px 14px -10px rgba(28, 43, 36, 0.07) !important;
+  }
+  @media (max-width: 900px) {
+    .em-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .charts-grid { grid-template-columns: 1fr !important; }
+  }
+  @media (max-width: 480px) {
+    .em-kpi-card { padding: 13px 14px !important; border-radius: 15px !important; }
+    .em-kpi-card .kpi-value { font-size: 22px !important; }
+    .em-ico { width: 32px !important; height: 32px !important; }
+    .em-ico svg { width: 16px !important; height: 16px !important; }
+  }
+</style>
+<link id="em-font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" />
+<link id="em-line-seed-font" href="https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css" rel="stylesheet" />
+<style id="emedley-master-apple">
+  /* 1. iPhone Native Thai Font + Clean Fallback for Windows/Android */
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a, td, th, li, label {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Sukhumvit Set", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 2. Signature Emedley Outer Soft Gradient Canvas */
+  html, body {
+    background: linear-gradient(155deg, #f3ece0 0%, #eff2eb 42%, #bfd6c7 100%) !important;
+    background-attachment: fixed !important;
+    color: #1a2a23 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* 3. Floating Rounded White Shell */
+  .app, .app-shell, .layout, .portal-shell, .shell {
+    background: #f5f7f4 !important;
+    border-radius: 26px !important;
+    margin: 14px auto !important;
+    max-width: 1420px !important;
+    width: calc(100% - 28px) !important;
+    min-height: calc(100vh - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 26px 64px -26px rgba(26, 42, 35, 0.22) !important;
+    overflow: hidden !important;
+  }
+
+  /* 4. Separate Crisp White Sidebar + Real Collapsible Hinge Toggle */
+  aside.sidebar, #ptSidebar, #stSidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e6ece7 !important;
+    transition: width 0.22s cubic-bezier(.4,0,.2,1), padding 0.22s ease !important;
+    position: relative !important;
+    overflow-x: hidden !important;
+  }
+
+  .em-hinge-btn {
+    position: absolute;
+    top: 16px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid #e2e9e4;
+    background: #f8faf8;
+    color: #3d5448;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    padding: 0;
+    transition: all 0.15s ease;
+  }
+  .em-hinge-btn:hover {
+    background: #eaf3ed;
+    border-color: #b9d2c2;
+    color: #1f4f3b;
+  }
+  .em-hinge-btn svg { width: 16px; height: 16px; display: block; transition: transform 0.22s ease; }
+
+  /* Collapsed Sidebar State ("บานพับหุบเมนู") */
+  body.em-sb-collapsed aside.sidebar,
+  body.em-sb-collapsed #ptSidebar,
+  body.em-sb-collapsed #stSidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  body.em-sb-collapsed .em-hinge-btn {
+    right: 20px;
+  }
+  body.em-sb-collapsed .em-hinge-btn svg {
+    transform: rotate(180deg);
+  }
+  body.em-sb-collapsed #ptSidebar .brand-sub,
+  body.em-sb-collapsed #ptSidebar .brand-title,
+  body.em-sb-collapsed #ptSidebar .brand-text,
+  body.em-sb-collapsed #ptSidebar .sidebar-foot,
+  body.em-sb-collapsed #ptSidebar .nav-label,
+  body.em-sb-collapsed #stSidebar .brand-sub,
+  body.em-sb-collapsed #stSidebar .brand-title,
+  body.em-sb-collapsed #stSidebar .brand-text,
+  body.em-sb-collapsed #stSidebar .sidebar-foot,
+  body.em-sb-collapsed #stSidebar .nav-label {
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.em-sb-collapsed #ptSidebar .nav-item,
+  body.em-sb-collapsed #stSidebar .nav-item {
+    justify-content: center !important;
+    padding: 11px 0 !important;
+    font-size: 0 !important;
+    gap: 0 !important;
+  }
+  body.em-sb-collapsed #ptSidebar .nav-item::before,
+  body.em-sb-collapsed #stSidebar .nav-item::before {
+    width: 9px !important;
+    height: 9px !important;
+    margin: 0 !important;
+  }
+
+  /* 5. Main Area — Soft Tinted Surface so White Cards Clearly Float Separately */
+  .main, .main-area {
+    background: #f2f5f2 !important;
+    padding: 20px 24px 32px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 6. Distinct Floating White Topbar Strip */
+  .em-topbar {
+    background: #ffffff;
+    border: 1px solid #e6ece7;
+    border-radius: 18px;
+    padding: 11px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 6px 18px -12px rgba(26, 42, 35, 0.12);
+    flex-wrap: wrap;
+  }
+  .em-tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .em-tb-title { font-size: 16px; font-weight: 700; color: #1a2a23; letter-spacing: -0.01em; }
+  .em-tb-sub { font-size: 11.5px; color: #718179; font-weight: 500; }
+  .em-tb-pill {
+    background: #f3f6f4; border: 1px solid #e5ebe6; color: #54665d;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .em-dot-live {
+    width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  }
+
+  /* 7. Separated Floating White Cards Everywhere */
+  .card, .panel, .chart-card, .em-kpi-card, .kpi, .kpi-card, .stat-card,
+  .risk-config-bar, .filter-row, .login-card, .auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 28px -16px rgba(26, 42, 35, 0.16), 0 2px 6px rgba(26, 42, 35, 0.03) !important;
+  }
+
+  .filter-row {
+    padding: 14px 16px !important;
+    margin-bottom: 16px !important;
+    gap: 12px !important;
+  }
+
+  /* Emedley Hero Card */
+  .em-hero {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    background: linear-gradient(108deg, #c7a570 0%, #9fa67b 38%, #548466 74%, #2b6448 100%) !important;
+    border-radius: 22px !important;
+    padding: 20px 26px !important;
+    color: #ffffff !important;
+    min-height: 112px !important;
+    max-height: 146px !important;
+    overflow: hidden !important;
+    margin-bottom: 0 !important;
+    box-shadow: 0 14px 30px -14px rgba(43, 100, 72, 0.45) !important;
+  }
+  .em-hero-title { font-size: 19px !important; font-weight: 700 !important; letter-spacing: -0.015em !important; }
+  .em-hero-sub { font-size: 12.8px !important; opacity: 0.92 !important; }
+  .em-hero-art { width: 150px !important; height: 82px !important; flex-shrink: 0 !important; }
+
+  /* 4 Separated KPI Cards */
+  .em-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    margin-bottom: 16px !important;
+  }
+  .em-kpi-card { padding: 18px 20px !important; }
+  .em-kpi-card .kpi-value { font-size: 27px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }
+
+  /* 2-Col Bento Charts Row */
+  .charts-grid {
+    display: grid !important;
+    grid-template-columns: 1.5fr 1fr !important;
+    gap: 16px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Active Warm Peach Nav Pill */
+  #ptSidebar .nav-item.active, #stSidebar .nav-item.active,
+  .sidebar .nav-item.active, .nav-item.active {
+    background: #fff2e6 !important;
+    color: #d97736 !important;
+    border: 1px solid #f7d9bd !important;
+    border-radius: 13px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Buttons Rounded Apple/Emedley */
+  .btn, button { border-radius: 12px; }
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger) {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #fff !important;
+    box-shadow: 0 6px 16px -6px rgba(45, 106, 79, 0.5) !important;
+  }
+  .rev-chip.active, .pt-seg-btn.active {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #fff !important;
+  }
+
+  /* Separate Quiz Builder & Register Cards */
+  .quiz-card, .q-card, .builder-card, .register-card, .reg-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 26px -14px rgba(26, 42, 35, 0.14) !important;
+  }
+
+  /* Mobile Tidy (<= 768px) */
+  @media (max-width: 768px) {
+    .app, .app-shell, .layout, .portal-shell, .shell {
+      border-radius: 0 !important; margin: 0 !important; width: 100% !important;
+      border: none !important; box-shadow: none !important;
+    }
+    .main, .main-area { padding: 12px !important; gap: 12px !important; }
+    .em-hinge-btn { display: none !important; }
+    .em-topbar { border-radius: 14px; padding: 10px 13px; }
+    .em-hero { padding: 16px !important; max-height: none !important; border-radius: 16px !important; }
+    .em-hero-art { display: none !important; }
+    .em-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .charts-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+    .filter-row { padding: 12px !important; border-radius: 16px !important; }
+    body.em-sb-collapsed aside.sidebar,
+    body.em-sb-collapsed #ptSidebar,
+    body.em-sb-collapsed #stSidebar {
+      width: auto !important; min-width: 0 !important;
+    }
+  }
+</style>
+<style id="em-thonburi-polish">
+  /* 1. iPhone Thonburi Font First (with clean Apple + IBM Plex Sans Thai fallback) */
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a, td, th, li, label {
+    font-family: "Thonburi", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Sukhumvit Set", "LINE Seed Sans TH", "Noto Sans Thai", system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 2. Prevent hinge button from ever overlapping sidebar brand text */
+  #ptSidebar .brand, #stSidebar .brand, #ptSidebar .sidebar-head, #stSidebar .sidebar-head {
+    padding-right: 44px !important;
+  }
+  .em-hinge-btn {
+    top: 14px !important;
+    right: 12px !important;
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  /* 3. Tighter Laptop Spacing so 4 Emedley KPI Cards sit ABOVE THE FOLD */
+  .main, .main-area {
+    padding: 14px 20px 24px !important;
+    gap: 12px !important;
+  }
+  .em-topbar {
+    padding: 9px 16px !important;
+    border-radius: 16px !important;
+  }
+  .em-tb-title { font-size: 15px !important; }
+  .em-hero {
+    padding: 14px 22px !important;
+    min-height: 86px !important;
+    max-height: 112px !important;
+    border-radius: 18px !important;
+  }
+  .em-hero-title { font-size: 17px !important; line-height: 1.25 !important; }
+  .em-hero-sub { font-size: 12px !important; margin-top: 2px !important; }
+  .em-hero-eyebrow { font-size: 10.5px !important; margin-bottom: 3px !important; }
+  .em-hero-art { width: 128px !important; height: 68px !important; }
+
+  #ownerGlobalFilterBar {
+    margin-bottom: 10px !important;
+  }
+  #ownerGlobalFilterBar .panel-body {
+    padding: 10px 14px !important;
+  }
+  .page-head {
+    margin-bottom: 10px !important;
+  }
+  .filter-row {
+    padding: 10px 14px !important;
+    margin-bottom: 12px !important;
+  }
+  .em-kpi-grid {
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  .em-kpi-card {
+    padding: 14px 16px !important;
+  }
+  .em-kpi-card .kpi-value {
+    font-size: 24px !important;
+  }
+
+  /* Ensure student portal cards match teacher Emedley clean white card look */
+  .st-card, .course-card, .assign-card, .assignment-card, .task-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 22px -14px rgba(26, 42, 35, 0.14) !important;
+  }
+
+  @media (max-width: 768px) {
+    .main, .main-area { padding: 12px !important; gap: 10px !important; }
+    .em-hero { padding: 14px 16px !important; max-height: none !important; min-height: auto !important; }
+  }
+</style>
+</head>
+<body>
+  <input id="appBaseUrl" type="hidden" value="">
+  <input id="initUid" type="hidden" value="">
+  <input id="initAid" type="hidden" value="">
+  <input id="lineLoginStudentPortalUrl" type="hidden" value="https://classroom-d1-api.chattriya14.workers.dev/auth/line/login?role=student">
+
+  <!-- Unified Student Login View (Email + PIN or LINE Login) -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <h1 class="login-title">เข้าสู่ระบบนักเรียน</h1>
+      <p class="login-sub">ใช้อีเมลและรหัส PIN ที่ได้รับตอนลงทะเบียน หรือเข้าสู่ระบบด้วยบัญชี LINE</p>
+      <div id="stLoginAlert" class="alert hidden"></div>
+      <form id="stLoginForm">
+        <div class="login-field">
+          <label for="stLoginEmail">อีเมล</label>
+          <input id="stLoginEmail" type="email" autocomplete="email" placeholder="student@school.ac.th" required>
+        </div>
+        <div class="login-field">
+          <label for="stLoginPin">รหัส PIN (6 หลัก)</label>
+          <input id="stLoginPin" type="password" inputmode="numeric" placeholder="กรอกรหัส PIN" required>
+        </div>
+        <button id="stLoginSubmitBtn" class="btn btn-primary" type="submit" style="width:100%;height:40px;">เข้าสู่ระบบ</button>
+      </form>
+      <div id="stLineLoginWrap">
+        <div class="login-divider">หรือ</div>
+        <a id="stLineLoginBtn" class="btn-line-login" href="#" target="_top">เข้าสู่ระบบด้วย LINE</a>
+      </div>
+      <div class="login-foot">ยังไม่มีบัญชี? <a id="stGoRegisterLink" href="register.html?role=student" target="_top">ลงทะเบียนนักเรียนใหม่</a></div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <div id="stDrawerBackdrop" class="drawer-backdrop"></div>
+    <header class="mobile-topbar">
+      <button id="stMenuBtn" class="hamburger-btn" type="button" aria-label="เปิดเมนู">☰</button>
+      <div style="min-width:0;">
+        <div style="font-size:15px;font-weight:700;color:var(--text);line-height:1.2;">ระบบนักเรียน</div>
+        <div id="mobileSchoolText" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">กำลังโหลดข้อมูล...</div>
+      </div>
+    </header>
+    <!-- Left Sidebar / Mobile Slide-out Drawer -->
+    <aside id="stSidebar" class="sidebar">
+      <div class="brand">
+        <div style="min-width:0;">
+          <p class="brand-title">ระบบนักเรียน</p>
+          <p id="sidebarSchoolText" class="brand-sub">กำลังโหลดข้อมูล...</p>
+        </div>
+        <button id="stDrawerCloseBtn" class="sidebar-close-btn" type="button" aria-label="ปิดเมนู">×</button>
+      </div>
+
+      <nav class="nav-group" aria-label="เมนูนักเรียน">
+        <button id="navWork" class="nav-item active" type="button" data-tab="work">งานของฉัน</button>
+        <button id="navAttendance" class="nav-item" type="button" data-tab="attendance">การมาเรียน</button>
+        <button id="navScores" class="nav-item" type="button" data-tab="scores">คะแนน</button>
+        <button id="navProfile" class="nav-item" type="button" data-tab="profile">ข้อมูลส่วนตัว</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div style="margin-bottom:10px;">
+          <div id="sidebarUserName" class="user-name">-</div>
+          <div id="sidebarUserMeta" class="user-meta">-</div>
+        </div>
+        <button id="stLogoutBtn" class="btn" type="button" style="width:100%;">ออกจากระบบ</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- EM_TOPBAR_START -->
+      <div class="em-topbar">
+        <div class="em-tb-left">
+          <div>
+            <div class="em-tb-title">Classroom Hub · นักเรียน</div>
+            <div class="em-tb-sub">ส่งงาน ตรวจสถานะ และดูคะแนนสะสม</div>
+          </div>
+        </div>
+        <div class="em-tb-pill"><span class="em-dot-live"></span> พร้อมใช้งาน</div>
+      </div>
+      <!-- EM_TOPBAR_END -->
+      <!-- EMEDLEY_HERO_START -->
+      <div class="em-hero">
+        <div class="em-hero-text">
+          <div class="em-hero-eyebrow">Classroom Hub · พื้นที่นักเรียน</div>
+          <h2 class="em-hero-title">ติดตามงาน คะแนน และกำหนดส่งของฉัน</h2>
+          <p class="em-hero-sub">ส่งงานออนไลน์ ตรวจสถานะงาน และเช็กคะแนนสะสมได้จากหน้านี้</p>
+        </div>
+        <svg class="em-hero-art" viewBox="0 0 160 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M18 66L54 48L142 62L106 82L18 66Z" fill="rgba(255,255,255,0.22)"/>
+          <rect x="44" y="42" width="16" height="28" rx="4" fill="#ffffff"/>
+          <rect x="68" y="30" width="16" height="40" rx="4" fill="#d9efe2"/>
+          <rect x="92" y="18" width="16" height="52" rx="4" fill="#ffffff"/>
+          <rect x="116" y="36" width="16" height="34" rx="4" fill="#e9f5ee"/>
+          <circle cx="34" cy="54" r="9" fill="rgba(255,255,255,0.35)"/>
+          <circle cx="34" cy="54" r="4" fill="#ffffff"/>
+        </svg>
+      </div>
+      <!-- EMEDLEY_HERO_END -->
+<div class="page-head">
+        <div>
+          <h1 id="pageTitle">งานของฉัน</h1>
+          <p id="pageSub">ตรวจสอบงานค้าง ส่งงาน และติดตามผลตรวจรายวิชา</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="refreshBtn" class="btn" type="button">รีเฟรชข้อมูล</button>
+        </div>
+      </div>
+
+      <!-- Locked Student Info + Searchable Course Dropdown (mirroring Portal.html filter bar) -->
+      <div id="studentGlobalFilterBar" class="panel" style="background:#F8FAFC;">
+        <div class="filter-bar">
+          <div class="field">
+            <label for="stBarSchool">โรงเรียน</label>
+            <input id="stBarSchool" class="form-control locked" type="text" value="-" readonly tabindex="-1">
+          </div>
+          <div class="field">
+            <label for="stBarName">ชื่อ-นามสกุล</label>
+            <input id="stBarName" class="form-control locked" type="text" value="-" readonly tabindex="-1">
+          </div>
+          <div class="field">
+            <label for="stBarRoom">ชั้น / ห้อง</label>
+            <input id="stBarRoom" class="form-control locked" type="text" value="-" readonly tabindex="-1">
+          </div>
+          <div class="field">
+            <label for="stBarNo">เลขที่</label>
+            <input id="stBarNo" class="form-control locked" type="text" value="-" readonly tabindex="-1">
+          </div>
+          <div class="field field-course">
+            <label for="stCourseSearch">รายวิชา</label>
+            <div class="combo-wrap">
+              <input id="stCourseSearch" class="combo-input" type="text" placeholder="ทุกวิชา (พิมพ์เพื่อค้นหา...)" autocomplete="off">
+              <button id="stCourseToggle" class="combo-toggle" type="button" aria-label="เปิดรายการรายวิชา">▾</button>
+              <div id="stCourseMenu" class="combo-menu hidden"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="globalAlert" class="alert hidden"></div>
+
+      <!-- Section 1: งานของฉัน -->
+      <section id="tabWork">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">ยังไม่ส่ง</div>
+            <div id="kpiPending" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">รอตรวจ</div>
+            <div id="kpiSubmitted" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ตรวจแล้ว</div>
+            <div id="kpiGraded" class="kpi-value">0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="statusChipRow" class="chip-row">
+            <button type="button" class="chip active" data-st="ALL">ทั้งหมด (0)</button>
+            <button type="button" class="chip" data-st="NOT_SUBMITTED">ยังไม่ส่ง (0)</button>
+            <button type="button" class="chip" data-st="SUBMITTED">รอตรวจ (0)</button>
+            <button type="button" class="chip" data-st="GRADED">ตรวจแล้ว (0)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ชิ้นงาน</th>
+                  <th class="hide-mobile">รายวิชา</th>
+                  <th style="width:120px;">กำหนดส่ง</th>
+                  <th style="width:130px;">สถานะ</th>
+                  <th style="width:90px;text-align:right;">คะแนน</th>
+                  <th style="width:96px;text-align:right;">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="assignmentTableBody">
+                <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">กำลังโหลดรายการงาน...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: การมาเรียน -->
+      <section id="tabAttendance" class="hidden">
+        <div class="panel">
+          <div style="font-size:15px;font-weight:700;margin-bottom:8px;">สรุปเวลาเรียน</div>
+          <div id="attSummaryBody" style="font-size:13.5px;color:var(--text-secondary);">กำลังโหลด...</div>
+        </div>
+        <div class="panel">
+          <div style="font-size:15px;font-weight:700;margin-bottom:6px;">ประวัติเช็กชื่อล่าสุด</div>
+          <div id="attLogBody" style="font-size:13.5px;color:var(--text-secondary);">ยังไม่มีข้อมูลเช็กชื่อ</div>
+        </div>
+      </section>
+
+      <!-- Section 3: คะแนน -->
+      <section id="tabScores" class="hidden">
+        <div id="scoreCardsWrap"></div>
+      </section>
+
+      <!-- Section 4: ข้อมูลส่วนตัว -->
+      <section id="tabProfile" class="hidden">
+        <div class="panel">
+          <div style="font-size:15px;font-weight:700;margin-bottom:10px;">ข้อมูลนักเรียนที่ลงทะเบียน</div>
+          <div id="profileDetails" style="font-size:13.5px;color:var(--text-secondary);line-height:1.9;">-</div>
+        </div>
+        <div class="panel">
+          <div style="font-size:14.5px;font-weight:700;margin-bottom:6px;">วิธีส่งงาน</div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.75;">
+            1. เลือกรายวิชาจากช่องค้นหาด้านบน หรือกดปุ่ม <strong>ส่งงาน / ดูผล</strong> ท้ายชิ้นงาน<br>
+            2. แนบรูปภาพใบงาน (เลือกได้หลายรูป ระบบย่อขนาดให้อัตโนมัติ) หรือไฟล์ PDF หรือวางลิงก์งาน<br>
+            3. หากเป็นงานคู่หรือกลุ่ม เลือก <strong>งานคู่ / กลุ่ม</strong> แล้วติ๊กชื่อเพื่อนร่วมห้อง<br>
+            4. กลับมาดูคะแนน คอมเมนต์ครู และภาพที่ครูขีดเขียนตรวจแล้วได้ที่หน้าเดิม
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Assignment Modal -->
+  <div id="assignModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div id="dwCourse" style="font-size:12px;color:var(--text-muted);">-</div>
+          <div id="dwTitle" style="font-size:17px;font-weight:700;color:var(--text);margin-top:2px;">-</div>
+          <div id="dwMeta" style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">-</div>
+        </div>
+        <button id="dwCloseBtn" type="button" class="btn" style="height:34px;font-size:12.5px;">ปิด</button>
+      </div>
+
+      <div id="dwAlert" class="alert hidden"></div>
+
+      <!-- Graded Result Box -->
+      <div id="dwGradeBox" class="panel hidden" style="background:var(--bg);padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13.5px;font-weight:700;">ผลการตรวจ</span>
+          <span id="dwScoreText" style="font-size:16px;font-weight:700;color:var(--success);">-</span>
+        </div>
+        <div id="dwTeacherComment" style="font-size:13px;color:var(--text-secondary);margin-top:6px;white-space:pre-wrap;"></div>
+        <div id="dwCheckedWrap" class="hidden" style="margin-top:8px;">
+          <button id="dwLoadCheckedBtn" type="button" class="btn" style="width:100%;font-size:13px;">ดูภาพที่ครูขีดเขียนตรวจแล้ว</button>
+          <img id="dwCheckedImg" class="preview-img hidden" alt="ภาพตรวจแล้ว">
+        </div>
+      </div>
+
+      <!-- Existing Submission Meta -->
+      <div id="dwSubmittedBox" class="panel hidden" style="padding:12px 14px;">
+        <div id="dwSubmittedMeta" style="font-size:12.5px;color:var(--text-secondary);"></div>
+        <div id="dwSubmittedFiles" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+      </div>
+
+      <!-- Upload / Resubmit Form -->
+      <div id="dwSubmitForm" class="panel" style="padding:14px;">
+        <div id="dwFormHeading" style="font-size:14px;font-weight:700;margin-bottom:8px;">ส่งงาน</div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>รูปแบบงาน</label>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="chip active" id="dwModeSolo">งานเดี่ยว</button>
+            <button type="button" class="chip" id="dwModeGroup">งานคู่ / กลุ่ม</button>
+          </div>
+        </div>
+
+        <div id="dwGroupPicker" class="hidden" style="margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--text-muted);">ติ๊กชื่อสมาชิกกลุ่มในห้องเดียวกัน (ตัวแทนส่งครั้งเดียว ระบบอัปเดตให้ทุกคน)</div>
+          <div id="dwMemberList" class="member-list"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label for="dwFileInput">แนบไฟล์รูปภาพหรือ PDF (เลือกหรือถ่ายได้หลายหน้า)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button id="dwCameraBtn" type="button" class="btn btn-outline" style="flex:1;min-width:150px;">ถ่ายรูปด้วยกล้อง</button>
+            <button id="dwPickFileBtn" type="button" class="btn btn-outline" style="flex:1;min-width:150px;">เลือกไฟล์ / รูปภาพ</button>
+          </div>
+          <input id="dwCameraInput" type="file" accept="image/*" capture="environment" style="display:none;">
+          <input id="dwFileInput" type="file" accept="image/*,application/pdf" multiple style="display:none;">
+          <div id="dwThumbCount" style="font-size:12px;color:var(--text-muted);margin-bottom:4px;"></div>
+          <div id="dwThumbGrid" class="thumb-grid"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label for="dwLinkInput">หรือวางลิงก์งาน (Canva / Google Docs / วิดีโอ)</label>
+          <input id="dwLinkInput" type="url" class="form-control" placeholder="https://...">
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="dwNoteInput">หมายเหตุถึงครู (ไม่บังคับ)</label>
+          <textarea id="dwNoteInput" rows="2" class="form-control" placeholder="เช่น ส่งไฟล์รอบแก้ไข หรือรายชื่อกลุ่ม"></textarea>
+        </div>
+
+        <button id="dwSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">ส่งงาน</button>
+      </div>
+
+      <!-- Private 1:1 Comment Thread -->
+      <div id="dwCommentSection" class="panel hidden" style="padding:14px;margin-bottom:0;">
+        <div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">คอมเมนต์ส่วนตัวกับครู (1:1)</div>
+        <div id="dwCommentsList" class="cmt-box">
+          <div style="font-size:12px;color:var(--text-muted);">ยังไม่มีข้อความโต้ตอบ</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input id="dwReplyInput" type="text" maxlength="300" class="form-control" style="flex:1;" placeholder="พิมพ์ข้อความถึงครู (ไม่เกิน 300 ตัวอักษร)">
+          <button id="dwReplyBtn" type="button" class="btn">ส่ง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="stLogoutConfirmModal" class="confirm-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="confirm-card">
+      <h3 class="confirm-title">ยืนยันออกจากระบบ</h3>
+      <p class="confirm-text">คุณต้องการออกจากระบบใช่ไหมครับ? ครั้งถัดไปจะต้องกรอกอีเมลและรหัส PIN หรือเข้าสู่ระบบด้วย LINE ใหม่</p>
+      <div class="confirm-actions">
+        <button id="stLogoutCancelBtn" type="button" class="btn">ยกเลิก</button>
+        <button id="stLogoutConfirmBtn" type="button" class="btn btn-danger">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stState = {
+      uid: '',
+      student: null,
+      courses: [],
+      assignments: [],
+      classmates: [],
+      attendance: { summary: [], logs: [] },
+      courseFilter: 'ALL',
+      statusFilter: 'ALL',
+      activeAssign: null,
+      submitMode: 'solo',
+      pendingFiles: [],
+    };
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showAlert(id, msg, kind) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.className = 'alert ' + (kind === 'err' ? 'err' : kind === 'ok' ? 'ok' : '');
+      el.textContent = msg;
+    }
+
+    const ST_ACTIVE_TAB_KEY = 'student_portal_active_tab_v1';
+    const ST_VALID_TABS = ['work', 'attendance', 'scores', 'profile'];
+
+    function switchTab(tab) {
+      const safeTab = ST_VALID_TABS.includes(tab) ? tab : 'work';
+      try { localStorage.setItem(ST_ACTIVE_TAB_KEY, safeTab); } catch (e) {}
+      tab = safeTab;
+      const titles = {
+        work: ['งานของฉัน', 'ตรวจสอบงานค้าง ส่งงาน และติดตามผลตรวจรายวิชา'],
+        attendance: ['การมาเรียน', 'ดูประวัติเช็กชื่อและเปอร์เซ็นต์เวลาเรียนแยกตามวิชา'],
+        scores: ['คะแนน', 'สรุปคะแนนงานแต่ละชิ้นแยกตามรายวิชา'],
+        profile: ['ข้อมูลส่วนตัว', 'ข้อมูลบัญชีนักเรียนที่ลงทะเบียนกับระบบ'],
+      };
+      const t = titles[tab] || titles.work;
+      document.getElementById('pageTitle').textContent = t[0];
+      document.getElementById('pageSub').textContent = t[1];
+
+      document.getElementById('tabWork').classList.toggle('hidden', tab !== 'work');
+      document.getElementById('tabAttendance').classList.toggle('hidden', tab !== 'attendance');
+      document.getElementById('tabScores').classList.toggle('hidden', tab !== 'scores');
+      document.getElementById('tabProfile').classList.toggle('hidden', tab !== 'profile');
+
+      document.getElementById('navWork').classList.toggle('active', tab === 'work');
+      document.getElementById('navAttendance').classList.toggle('active', tab === 'attendance');
+      document.getElementById('navScores').classList.toggle('active', tab === 'scores');
+      document.getElementById('navProfile').classList.toggle('active', tab === 'profile');
+    }
+    document.querySelectorAll('.nav-item[data-tab]').forEach((b) => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    /* ===== Searchable Course Combobox ===== */
+    function getSelectedCourseLabel() {
+      if (stState.courseFilter === 'ALL') return 'ทุกวิชา';
+      const found = stState.courses.find((c) => c.course_id === stState.courseFilter);
+      return found ? found.course_name : 'ทุกวิชา';
+    }
+
+    function renderCourseComboMenu(queryText) {
+      const menu = document.getElementById('stCourseMenu');
+      const q = String(queryText || '').trim().toLowerCase();
+      const opts = [{ course_id: 'ALL', course_name: 'ทุกวิชา' }].concat(stState.courses || [])
+        .filter((c) => !q || String(c.course_name || '').toLowerCase().includes(q) || String(c.course_id || '').toLowerCase().includes(q));
+      if (!opts.length) {
+        menu.innerHTML = '<div style="padding:8px 10px;font-size:12.5px;color:var(--text-muted);">ไม่พบรายวิชาที่ค้นหา</div>';
+        return;
+      }
+      menu.innerHTML = opts.map((c) =>
+        `<button type="button" class="combo-opt ${stState.courseFilter === c.course_id ? 'active' : ''}" data-cid="${esc(c.course_id)}">${esc(c.course_name)}</button>`
+      ).join('');
+      menu.querySelectorAll('.combo-opt').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          stState.courseFilter = btn.dataset.cid;
+          document.getElementById('stCourseSearch').value = btn.dataset.cid === 'ALL' ? '' : getSelectedCourseLabel();
+          menu.classList.add('hidden');
+          renderAll();
+        });
+      });
+    }
+
+    (function bindCourseCombo() {
+      const inp = document.getElementById('stCourseSearch');
+      const tog = document.getElementById('stCourseToggle');
+      const menu = document.getElementById('stCourseMenu');
+      const openMenu = (filterVal) => {
+        renderCourseComboMenu(filterVal);
+        menu.classList.remove('hidden');
+      };
+      inp.addEventListener('focus', () => openMenu(''));
+      inp.addEventListener('input', () => openMenu(inp.value));
+      inp.addEventListener('blur', () => setTimeout(() => menu.classList.add('hidden'), 150));
+      tog.addEventListener('click', () => {
+        if (menu.classList.contains('hidden')) {
+          inp.focus();
+          openMenu('');
+        } else {
+          menu.classList.add('hidden');
+        }
+      });
+    })();
+
+    /* ===== Session Persistence (Auto-Save Login) ===== */
+    const ST_SESSION_KEY = 'student_portal_session_v1';
+
+    function saveStudentSession(uid, meta) {
+      const obj = Object.assign({ uid, savedAt: Date.now() }, meta || {});
+      try { localStorage.setItem(ST_SESSION_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+    function loadStudentSession() {
+      try {
+        const raw = localStorage.getItem(ST_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+    function clearStudentSession() {
+      try { localStorage.removeItem(ST_SESSION_KEY); } catch (e) {}
+    }
+    function showStudentLogin(errMsg) {
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      if (errMsg) showAlert('stLoginAlert', errMsg, 'err');
+      else showAlert('stLoginAlert', '');
+    }
+    function showStudentApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+    }
+    function doStudentLogout() {
+      clearStudentSession();
+      try { localStorage.removeItem(ST_ACTIVE_TAB_KEY); } catch (e) {}
+      stState.uid = '';
+      document.getElementById('initUid').value = '';
+      document.getElementById('stLoginPin').value = '';
+      showStudentLogin('');
+    }
+
+    /* ===== Data Loading ===== */
+    function loadPortalData() {
+      let rawInit = (document.getElementById('initUid').value || '').trim();
+      if (rawInit.indexOf('<' + '?=') !== -1) rawInit = '';
+      let uid = (stState.uid || rawInit || (new URLSearchParams(window.location.search).get('uid') || '')).trim();
+      if (!uid) {
+        const saved = loadStudentSession();
+        if (saved && saved.uid) uid = String(saved.uid).trim();
+      }
+      if (!uid || typeof google === 'undefined' || !google.script || !google.script.run) {
+        showStudentLogin('');
+        return;
+      }
+      stState.uid = uid;
+      document.getElementById('initUid').value = uid;
+      showStudentApp();
+      try {
+        const savedTab = localStorage.getItem(ST_ACTIVE_TAB_KEY) || '';
+        if (savedTab && ST_VALID_TABS.includes(savedTab)) switchTab(savedTab);
+      } catch (e) {}
+      showAlert('globalAlert', '');
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || !res.ok) {
+            clearStudentSession();
+            stState.uid = '';
+            document.getElementById('initUid').value = '';
+            showStudentLogin((res && res.error) || 'ไม่พบข้อมูลนักเรียนสำหรับบัญชีนี้ กรุณาเข้าสู่ระบบใหม่');
+            return;
+          }
+          saveStudentSession(uid, {
+            email: (res.student && res.student.email) || '',
+            name: (res.student && res.student.display_name) || '',
+          });
+          stState.student = res.student;
+          stState.courses = res.courses || [];
+          stState.assignments = res.assignments || [];
+          stState.classmates = res.classmates || [];
+          stState.attendance = res.attendance || { summary: [], logs: [] };
+
+          // Fill locked student identity bar (cannot be edited or changed)
+          document.getElementById('stBarSchool').value = res.student.school_name || '-';
+          document.getElementById('stBarName').value = res.student.display_name || '-';
+          document.getElementById('stBarRoom').value = res.student.classroom || '-';
+          document.getElementById('stBarNo').value = res.student.student_no || '-';
+
+          document.getElementById('sidebarSchoolText').textContent = res.student.school_name || 'โรงเรียน';
+          document.getElementById('sidebarUserName').textContent = res.student.display_name || '-';
+          document.getElementById('sidebarUserMeta').textContent = `ห้อง ${res.student.classroom || '-'} • เลขที่ ${res.student.student_no || '-'}`;
+
+          renderCourseComboMenu('');
+          renderAll();
+
+          const initAid = document.getElementById('initAid').value.trim();
+          if (initAid) {
+            const found = stState.assignments.find((a) => a.assignment_id === initAid);
+            if (found) {
+              document.getElementById('initAid').value = '';
+              openModal(found);
+            }
+          }
+        })
+        .withFailureHandler((err) => {
+          showAlert('globalAlert', String(err && err.message ? err.message : err), 'err');
+        })
+        .getStudentPortalData(uid);
+    }
+
+    function renderAll() {
+      renderWork();
+      renderAttendance();
+      renderScores();
+      renderProfile();
+    }
+
+    function renderWork() {
+      const byCourse = stState.assignments.filter((a) => stState.courseFilter === 'ALL' || a.course_id === stState.courseFilter);
+      const counts = { ALL: byCourse.length, NOT_SUBMITTED: 0, SUBMITTED: 0, GRADED: 0 };
+      byCourse.forEach((a) => { if (counts[a.status] !== undefined) counts[a.status]++; });
+
+      document.getElementById('kpiPending').textContent = String(counts.NOT_SUBMITTED);
+      document.getElementById('kpiSubmitted').textContent = String(counts.SUBMITTED);
+      document.getElementById('kpiGraded').textContent = String(counts.GRADED);
+
+      document.querySelectorAll('#statusChipRow .chip').forEach((btn) => {
+        const f = btn.dataset.st;
+        const lbl = f === 'ALL' ? 'ทั้งหมด' : f === 'NOT_SUBMITTED' ? 'ยังไม่ส่ง' : f === 'SUBMITTED' ? 'รอตรวจ' : 'ตรวจแล้ว';
+        btn.textContent = `${lbl} (${counts[f] || 0})`;
+        btn.classList.toggle('active', f === stState.statusFilter);
+      });
+
+      const list = byCourse.filter((a) => stState.statusFilter === 'ALL' || a.status === stState.statusFilter);
+      const tbody = document.getElementById('assignmentTableBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">ไม่พบรายการงานตามตัวกรองนี้</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((a) => {
+        const stCls = a.status === 'GRADED' ? 'ok' : a.status === 'SUBMITTED' ? 'warn' : 'miss';
+        const stTxt = a.status === 'GRADED' ? 'ตรวจแล้ว' : a.status === 'SUBMITTED' ? 'รอตรวจ' : (a.is_overdue ? 'เลยกำหนด' : 'ยังไม่ส่ง');
+        const lateTag = a.is_late ? ' <span class="badge miss">ส่งช้า</span>' : '';
+        const grpTag = a.is_group ? ' <span class="badge">กลุ่ม</span>' : '';
+        const isQuizWork = Boolean(a.is_quiz || String(a.source || '').toUpperCase() === 'QUIZ');
+        const quizTag = isQuizWork ? ' <span class="badge warn">แบบทดสอบ</span>' : '';
+        const qm = isQuizWork ? (a.quiz_meta || {}) : null;
+        const nowMsRw = Date.now();
+        const openMsRw = qm && qm.open_at ? new Date(qm.open_at).getTime() : NaN;
+        const closeMsRw = qm && qm.close_at ? new Date(qm.close_at).getTime() : NaN;
+        const isNotOpenYet = Boolean(isQuizWork && a.status === 'NOT_SUBMITTED' && !isNaN(openMsRw) && nowMsRw < openMsRw);
+        const isClosedQuiz = Boolean(isQuizWork && a.status === 'NOT_SUBMITTED' && !isNaN(closeMsRw) && nowMsRw > closeMsRw);
+        const hasScore = a.score !== null && a.score !== undefined && String(a.score).trim() !== '';
+        let pfBadge = '';
+        if (isQuizWork && hasScore && qm && qm.passing_score !== null && qm.passing_score !== undefined && qm.passing_score !== '') {
+          const passed = Number(a.score) >= Number(qm.passing_score);
+          pfBadge = ` <span class="badge ${passed ? 'ok' : 'miss'}" style="margin-left:4px;">${passed ? 'ผ่าน' : 'ไม่ผ่าน'}</span>`;
+        }
+        const scoreTxt = hasScore
+          ? `<strong>${a.score}</strong>/${a.max_score || '-'}${pfBadge}`
+          : `<span style="color:var(--text-muted);">-</span>`;
+        let actionHtml = '';
+        if (isQuizWork) {
+          if (a.status === 'NOT_SUBMITTED') {
+            if (isNotOpenYet) {
+              actionHtml = `<span style="font-size:12px;color:var(--text-muted);font-weight:500;">ยังไม่ถึงเวลาสอบ</span>`;
+            } else if (isClosedQuiz) {
+              actionHtml = `<span style="font-size:12px;color:#b91c1c;font-weight:500;">หมดเวลาสอบ</span>`;
+            } else {
+              actionHtml = `<button type="button" class="btn st-action-btn" data-aid="${esc(a.assignment_id)}">เริ่มสอบ</button>`;
+            }
+          } else if (a.status === 'GRADED' || (qm && qm.show_answers)) {
+            actionHtml = `<button type="button" class="btn st-action-btn" data-aid="${esc(a.assignment_id)}">ดูผลสอบ</button>`;
+          } else {
+            actionHtml = `<span style="font-size:12px;color:var(--text-muted);font-weight:500;">รอครูตรวจ</span>`;
+          }
+        } else {
+          const btnLabel = a.status === 'GRADED' ? 'ดูผล' : (a.submission_id ? 'ดู/ส่งแก้' : 'ส่งงาน');
+          actionHtml = `<button type="button" class="btn st-action-btn" data-aid="${esc(a.assignment_id)}">${btnLabel}</button>`;
+        }
+        const dueDisplay = isQuizWork && qm && qm.open_at
+          ? `เปิด ${qm.open_at.replace('T', ' ').slice(5, 16)}`
+          : (a.due_date || '-');
+        return `<tr>
+          <td>
+            <div style="font-weight:600;color:var(--text);">${esc(a.title)}${quizTag}${grpTag}</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">${esc(a.course_name)}</div>
+          </td>
+          <td class="hide-mobile" style="color:var(--text-secondary);">${esc(a.course_name)}</td>
+          <td style="color:var(--text-secondary);">${esc(dueDisplay)}</td>
+          <td><span class="badge ${stCls}">${stTxt}</span>${lateTag}</td>
+          <td style="text-align:right;">${scoreTxt}</td>
+          <td style="text-align:right;">${actionHtml}</td>
+        </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('button[data-aid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = stState.assignments.find((x) => x.assignment_id === btn.dataset.aid);
+          if (!found) return;
+          if (found.is_quiz || String(found.source || '').toUpperCase() === 'QUIZ') {
+            openQuizAttemptModal_(found);
+          } else {
+            openModal(found);
+          }
+        });
+      });
+    }
+
+    document.querySelectorAll('#statusChipRow .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stState.statusFilter = btn.dataset.st;
+        renderWork();
+      });
+    });
+
+    function renderAttendance() {
+      const selectedCourseName = stState.courseFilter === 'ALL' ? '' : getSelectedCourseLabel();
+      const sum = (stState.attendance.summary || []).filter((s) => !selectedCourseName || s.course_name === selectedCourseName);
+      const sumEl = document.getElementById('attSummaryBody');
+      if (!sum.length) {
+        sumEl.innerHTML = '<div style="color:var(--text-muted);">ยังไม่มีประวัติเช็กชื่อ</div>';
+      } else {
+        sumEl.innerHTML = sum.map((s) =>
+          `<div class="row-item">
+            <div>
+              <div style="font-weight:600;color:var(--text);">${esc(s.course_name)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">มา ${s.present} • สาย ${s.late} • ลา ${s.leave} • ขาด ${s.absent}</div>
+            </div>
+            <span class="badge ${s.rate >= 80 ? 'ok' : 'miss'}">${s.rate}%</span>
+          </div>`
+        ).join('');
+      }
+
+      const logs = (stState.attendance.logs || []).filter((l) => !selectedCourseName || l.course_name === selectedCourseName);
+      const logEl = document.getElementById('attLogBody');
+      if (!logs.length) {
+        logEl.innerHTML = '<div style="color:var(--text-muted);">ยังไม่มีรายการเช็กชื่อ</div>';
+      } else {
+        logEl.innerHTML = logs.slice(0, 30).map((l) =>
+          `<div class="row-item">
+            <div>
+              <div style="font-weight:500;color:var(--text);">${esc(l.course_name || '-')}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${esc(l.date_label || '')}</div>
+            </div>
+            <span class="badge ${l.status === 'มา' ? 'ok' : (l.status === 'ขาด' ? 'miss' : 'warn')}">${esc(l.status)}</span>
+          </div>`
+        ).join('');
+      }
+    }
+
+    function renderScores() {
+      const wrap = document.getElementById('scoreCardsWrap');
+      const courses = stState.courses.filter((c) => stState.courseFilter === 'ALL' || c.course_id === stState.courseFilter);
+      if (!courses.length) {
+        wrap.innerHTML = '<div class="panel" style="text-align:center;color:var(--text-muted);font-size:13px;">ยังไม่มีรายวิชา</div>';
+        return;
+      }
+      wrap.innerHTML = courses.map((c) => {
+        const hasItemScore = (it) => it.score !== null && it.score !== undefined && String(it.score).trim() !== '';
+        const items = stState.assignments.filter((a) => a.course_id === c.course_id && (Number(a.max_score) > 0 || hasItemScore(a)));
+        let sumScore = 0, sumMax = 0;
+        items.forEach((it) => {
+          if (hasItemScore(it)) {
+            sumScore += Number(it.score);
+            sumMax += Number(it.max_score || 0);
+          }
+        });
+        const rows = items.length
+          ? items.map((it) => {
+              const graded = hasItemScore(it);
+              return `<div class="row-item">
+              <span style="color:var(--text-secondary);">${esc(it.title)}</span>
+              <strong style="color:${graded ? 'var(--text)' : 'var(--text-muted)'};">${graded ? `${it.score}/${it.max_score || '-'}` : '-'}</strong>
+            </div>`;
+            }).join('')
+          : '<div style="font-size:12.5px;color:var(--text-muted);">ยังไม่มีงานที่มีคะแนน</div>';
+        return `<div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="font-size:15px;font-weight:700;">${esc(c.course_name)}</div>
+            <span class="badge ok">${sumMax > 0 ? `${sumScore}/${sumMax}` : 'รอออกคะแนน'}</span>
+          </div>
+          ${rows}
+        </div>`;
+      }).join('');
+    }
+
+    function renderProfile() {
+      const s = stState.student;
+      if (!s) return;
+      document.getElementById('profileDetails').innerHTML =
+        `<div><strong>โรงเรียน:</strong> ${esc(s.school_name || '-')}</div>` +
+        `<div><strong>ชื่อ-นามสกุล:</strong> ${esc(s.display_name || '-')}</div>` +
+        `<div><strong>ชั้น / ห้องเรียน:</strong> ${esc(s.classroom || '-')} • <strong>เลขที่:</strong> ${esc(s.student_no || '-')}</div>` +
+        `<div><strong>อีเมล:</strong> ${esc(s.email || '-')}</div>` +
+        `<div><strong>รหัส PIN เข้าสู่ระบบ:</strong> ${s.pin_code ? `<span style="font-family:monospace;font-weight:700;letter-spacing:1.5px;">${esc(s.pin_code)}</span>` : '<span style="color:var(--text-muted);">-</span>'}</div>`;
+    }
+
+    /* ===== Assignment Modal, Compression & Submit ===== */
+    function setSubmitMode(mode) {
+      stState.submitMode = mode;
+      document.getElementById('dwModeSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('dwModeGroup').classList.toggle('active', mode === 'group');
+      document.getElementById('dwGroupPicker').classList.toggle('hidden', mode !== 'group');
+    }
+    document.getElementById('dwModeSolo')?.addEventListener('click', () => setSubmitMode('solo'));
+    document.getElementById('dwModeGroup')?.addEventListener('click', () => setSubmitMode('group'));
+
+    function renderClassmateChecklist(preselected) {
+      const pre = new Set(preselected || []);
+      const box = document.getElementById('dwMemberList');
+      const me = stState.student ? stState.student.student_id : '';
+      const others = stState.classmates.filter((m) => m.student_id !== me);
+      if (!others.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:6px;">ไม่พบรายชื่อเพื่อนร่วมห้อง</div>';
+        return;
+      }
+      box.innerHTML = others.map((m) =>
+        `<label class="member-row">
+          <input type="checkbox" class="dw-member-chk" value="${esc(m.student_id)}" ${pre.has(m.student_id) ? 'checked' : ''}>
+          <span>เลขที่ ${esc(m.student_no || '-')} • ${esc(m.display_name)}</span>
+        </label>`
+      ).join('');
+    }
+
+    function renderThumbs() {
+      const grid = document.getElementById('dwThumbGrid');
+      const countEl = document.getElementById('dwThumbCount');
+      const camBtn = document.getElementById('dwCameraBtn');
+      const n = stState.pendingFiles.length;
+      if (countEl) countEl.textContent = n > 0 ? `แนบแล้ว ${n} ไฟล์ (กดถ่ายรูปเพิ่มหรือเลือกไฟล์เพิ่มได้)` : '';
+      if (camBtn) camBtn.textContent = n > 0 ? `ถ่ายรูปเพิ่ม (${n})` : 'ถ่ายรูปด้วยกล้อง';
+      grid.innerHTML = stState.pendingFiles.map((f, i) =>
+        `<div class="thumb-item">
+          ${f.previewUrl ? `<img src="${f.previewUrl}" alt="">` : `<span>${esc(f.name.slice(0, 10))}</span>`}
+          <button type="button" class="thumb-del" data-i="${i}">×</button>
+        </div>`
+      ).join('');
+      grid.querySelectorAll('.thumb-del').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stState.pendingFiles.splice(Number(btn.dataset.i), 1);
+          renderThumbs();
+        });
+      });
+    }
+
+    function compressImageToJpeg_(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('โหลดรูปภาพไม่สำเร็จ'));
+          img.onload = () => {
+            const maxSide = 1600;
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+              else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.8);
+            resolve({
+              name: (file.name || 'image').replace(/\.[^.]+$/, '') + '.jpg',
+              mimeType: 'image/jpeg',
+              base64: dataUrl,
+              previewUrl: dataUrl,
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleStudentFilesSelected_(e) {
+      const files = Array.from((e.target && e.target.files) || []);
+      for (const f of files) {
+        if (String(f.type || '').indexOf('image/') === 0) {
+          try {
+            const comp = await compressImageToJpeg_(f);
+            stState.pendingFiles.push(comp);
+          } catch (err) {
+            showAlert('dwAlert', 'ย่อรูปไม่สำเร็จ: ' + f.name, 'err');
+          }
+        } else if (f.type === 'application/pdf') {
+          if (f.size > 15 * 1024 * 1024) {
+            showAlert('dwAlert', 'ไฟล์ PDF ต้องไม่เกิน 15 MB (งานใหญ่แนะนำวางลิงก์แทน)', 'err');
+            continue;
+          }
+          const b64 = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = () => res(String(r.result || ''));
+            r.readAsDataURL(f);
+          });
+          stState.pendingFiles.push({ name: f.name, mimeType: 'application/pdf', base64: b64, previewUrl: '' });
+        }
+      }
+      if (e.target) e.target.value = '';
+      renderThumbs();
+    }
+
+    document.getElementById('dwFileInput')?.addEventListener('change', handleStudentFilesSelected_);
+    document.getElementById('dwCameraInput')?.addEventListener('change', handleStudentFilesSelected_);
+    document.getElementById('dwCameraBtn')?.addEventListener('click', () => document.getElementById('dwCameraInput').click());
+    document.getElementById('dwPickFileBtn')?.addEventListener('click', () => document.getElementById('dwFileInput').click());
+
+    function renderModalComments(comments) {
+      const box = document.getElementById('dwCommentsList');
+      if (!comments || !comments.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">ยังไม่มีข้อความโต้ตอบ</div>';
+        return;
+      }
+      box.innerHTML = comments.map((c) =>
+        `<div class="cmt-item">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px;">
+            <strong>${c.author_role === 'TEACHER' ? 'ครู' : 'นักเรียน'}</strong> • ${esc(c.author_name)}
+          </div>
+          <div style="color:var(--text);white-space:pre-wrap;">${esc(c.message)}</div>
+        </div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openModal(a) {
+      stState.activeAssign = a;
+      stState.pendingFiles = [];
+      renderThumbs();
+      showAlert('dwAlert', '');
+
+      document.getElementById('assignModal').classList.remove('hidden');
+      document.getElementById('dwCourse').textContent = a.course_name || '';
+      document.getElementById('dwTitle').textContent = a.title || '';
+      document.getElementById('dwMeta').textContent = `กำหนดส่ง ${a.due_date || '-'} • คะแนนเต็ม ${a.max_score || '-'}${(a.is_open !== false && a.submission_open !== false) ? '' : ' • ปิดรับงานแล้ว'}`;
+      document.getElementById('dwLinkInput').value = a.link_url || '';
+      document.getElementById('dwNoteInput').value = a.student_note || '';
+      document.getElementById('dwFormHeading').textContent = a.submission_id ? `ส่งงานรอบใหม่ (รอบถัดไป v${(a.version || 1) + 1})` : 'ส่งงาน';
+      document.getElementById('dwSubmitForm').classList.toggle('hidden', !a.is_open);
+
+      setSubmitMode(a.is_group ? 'group' : 'solo');
+      renderClassmateChecklist(a.member_student_ids || []);
+
+      const gBox = document.getElementById('dwGradeBox');
+      if (a.status === 'GRADED' || a.teacher_comment) {
+        gBox.classList.remove('hidden');
+        document.getElementById('dwScoreText').textContent = (a.score !== null && a.score !== undefined && String(a.score).trim() !== '') ? `${a.score} / ${a.max_score || '-'}` : 'ตรวจแล้ว';
+        document.getElementById('dwTeacherComment').textContent = a.teacher_comment ? `คอมเมนต์ครู: ${a.teacher_comment}` : '';
+        const cw = document.getElementById('dwCheckedWrap');
+        const ci = document.getElementById('dwCheckedImg');
+        ci.classList.add('hidden');
+        ci.src = '';
+        cw.classList.toggle('hidden', !a.checked_file_id);
+      } else {
+        gBox.classList.add('hidden');
+      }
+
+      const sBox = document.getElementById('dwSubmittedBox');
+      if (a.submission_id) {
+        sBox.classList.remove('hidden');
+        document.getElementById('dwSubmittedMeta').textContent =
+          `ส่งล่าสุด: รอบ v${a.version || 1} (${a.source || '-'})${a.is_late ? ' • ส่งช้า' : ''}${a.is_group ? ' • งานกลุ่ม' : ''}`;
+        document.getElementById('dwSubmittedFiles').innerHTML = (a.file_names || [])
+          .map((n) => `<span class="badge">${esc(n)}</span>`).join('');
+      } else {
+        sBox.classList.add('hidden');
+      }
+
+      const subBtn = document.getElementById('dwSubmitBtn');
+      if (subBtn) {
+        subBtn.disabled = false;
+        subBtn.textContent = a.status === 'GRADED'
+          ? 'ส่งงานใหม่ (รอบแก้ไข)'
+          : (a.submission_id ? 'ส่งงานแก้ไข' : 'ส่งงาน');
+      }
+
+      const cSec = document.getElementById('dwCommentSection');
+      cSec.classList.toggle('hidden', !a.submission_id);
+      if (a.submission_id) renderModalComments(a.comments || []);
+    }
+
+    document.getElementById('dwCloseBtn')?.addEventListener('click', () => {
+      document.getElementById('assignModal').classList.add('hidden');
+    });
+
+    document.getElementById('dwLoadCheckedBtn')?.addEventListener('click', () => {
+      const a = stState.activeAssign;
+      if (!a || !a.submission_id || !a.checked_file_id) return;
+      const btn = document.getElementById('dwLoadCheckedBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังโหลดภาพตรวจ...';
+      google.script.run
+        .withSuccessHandler((res) => {
+          btn.disabled = false;
+          btn.textContent = 'ดูภาพที่ครูขีดเขียนตรวจแล้ว';
+          if (res && res.ok && res.dataUrl) {
+            const img = document.getElementById('dwCheckedImg');
+            img.src = res.dataUrl;
+            img.classList.remove('hidden');
+          } else {
+            showAlert('dwAlert', (res && res.error) || 'เปิดภาพตรวจไม่สำเร็จ', 'err');
+          }
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.textContent = 'ดูภาพที่ครูขีดเขียนตรวจแล้ว';
+          showAlert('dwAlert', String(err && err.message ? err.message : err), 'err');
+        })
+        .getStudentSubmissionPreview(stState.uid, a.submission_id, a.checked_file_id, 'checked');
+    });
+
+    document.getElementById('dwSubmitBtn')?.addEventListener('click', () => {
+      const a = stState.activeAssign;
+      if (!a) return;
+
+      const linkUrl = document.getElementById('dwLinkInput').value.trim();
+      const note = document.getElementById('dwNoteInput').value.trim();
+      if (!stState.pendingFiles.length && !linkUrl) {
+        showAlert('dwAlert', 'กรุณาแนบไฟล์หรือวางลิงก์งานก่อนกดส่งครับ', 'err');
+        return;
+      }
+      const memberIds = stState.submitMode === 'group'
+        ? Array.from(document.querySelectorAll('.dw-member-chk:checked')).map((c) => c.value)
+        : [];
+      const btn = document.getElementById('dwSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังส่งงาน...';
+      showAlert('dwAlert', '');
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          btn.disabled = false;
+          btn.textContent = 'ส่งงาน';
+          if (!res || !res.ok) {
+            showAlert('dwAlert', (res && res.error) || 'ส่งงานไม่สำเร็จ', 'err');
+            return;
+          }
+          showAlert('dwAlert', `ส่งงานเรียบร้อย (รอบ v${res.version})`, 'ok');
+          stState.pendingFiles = [];
+          renderThumbs();
+          loadPortalData();
+          setTimeout(() => document.getElementById('assignModal').classList.add('hidden'), 900);
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.textContent = 'ส่งงาน';
+          showAlert('dwAlert', String(err && err.message ? err.message : err), 'err');
+        })
+        .submitStudentWork({
+          line_user_id: stState.uid,
+          course_id: a.course_id,
+          assignment_id: a.assignment_id,
+          files: stState.pendingFiles.map((f) => ({ name: f.name, mimeType: f.mimeType, base64: f.base64 })),
+          link_url: linkUrl,
+          student_note: note,
+          member_student_ids: memberIds,
+        });
+    });
+
+    document.getElementById('dwReplyBtn')?.addEventListener('click', () => {
+      const a = stState.activeAssign;
+      const inp = document.getElementById('dwReplyInput');
+      const msg = inp.value.trim();
+      if (!a || !a.submission_id || !msg) return;
+      inp.disabled = true;
+      google.script.run
+        .withSuccessHandler((res) => {
+          inp.disabled = false;
+          if (res && res.ok && res.comment) {
+            inp.value = '';
+            a.comments = (a.comments || []).concat([res.comment]);
+            renderModalComments(a.comments);
+          }
+        })
+        .withFailureHandler(() => { inp.disabled = false; })
+        .addStudentSubmissionComment(stState.uid, a.submission_id, msg);
+    });
+
+    // Setup LINE Login & Register links on login card
+    (function setupStudentLoginUi() {
+      const baseEl = document.getElementById('appBaseUrl');
+      const base = baseEl ? baseEl.value.trim() : '';
+      const regLink = document.getElementById('stGoRegisterLink');
+      if (base && regLink && base.indexOf('<' + '?=') === -1) {
+        regLink.href = base + '?page=register&role=student';
+      }
+      const lineUrlEl = document.getElementById('lineLoginStudentPortalUrl');
+      const lineBtn = document.getElementById('stLineLoginBtn');
+      const lineUrl = lineUrlEl ? lineUrlEl.value.trim() : '';
+      if (lineBtn) {
+        if (lineUrl && /^https?:\/\//.test(lineUrl)) {
+          lineBtn.setAttribute('href', lineUrl);
+          lineBtn.setAttribute('target', '_top');
+        } else {
+          lineBtn.href = '#';
+          lineBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showAlert('stLoginAlert', 'ยังไม่ได้ตั้งค่า LINE_LOGIN_CHANNEL_ID ใน Script Properties หรือยังไม่ได้ Deploy เวอร์ชันใหม่ครับ', 'err');
+          });
+        }
+      }
+    })();
+
+    document.getElementById('stLoginForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      showAlert('stLoginAlert', '');
+      const email = document.getElementById('stLoginEmail').value.trim();
+      const pin = document.getElementById('stLoginPin').value.trim();
+      const btn = document.getElementById('stLoginSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+      google.script.run
+        .withSuccessHandler((res) => {
+          btn.disabled = false;
+          btn.textContent = 'เข้าสู่ระบบ';
+          if (!res || !res.ok || !res.uid) {
+            showAlert('stLoginAlert', (res && res.error) || 'อีเมลหรือรหัส PIN ไม่ถูกต้อง', 'err');
+            return;
+          }
+          saveStudentSession(res.uid, { email, name: (res.student && res.student.display_name) || '' });
+          stState.uid = res.uid;
+          document.getElementById('initUid').value = res.uid;
+          loadPortalData();
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.textContent = 'เข้าสู่ระบบ';
+          showAlert('stLoginAlert', String(err && err.message ? err.message : err), 'err');
+        })
+        .verifyStudentEmailAndPin(email, pin);
+    });
+
+    function closeStDrawer() {
+      const sb = document.getElementById('stSidebar');
+      const bd = document.getElementById('stDrawerBackdrop');
+      if (sb) sb.classList.remove('drawer-open');
+      if (bd) bd.classList.remove('open');
+    }
+    function openStDrawer() {
+      const sb = document.getElementById('stSidebar');
+      const bd = document.getElementById('stDrawerBackdrop');
+      if (sb) sb.classList.add('drawer-open');
+      if (bd) bd.classList.add('open');
+    }
+    document.getElementById('stMenuBtn')?.addEventListener('click', openStDrawer);
+    document.getElementById('stDrawerCloseBtn')?.addEventListener('click', closeStDrawer);
+    document.getElementById('stDrawerBackdrop')?.addEventListener('click', closeStDrawer);
+    document.querySelectorAll('#stSidebar .nav-item').forEach((btn) => btn.addEventListener('click', closeStDrawer));
+
+    document.getElementById('stLogoutBtn')?.addEventListener('click', () => {
+      closeStDrawer();
+      document.getElementById('stLogoutConfirmModal').classList.remove('hidden');
+    });
+    document.getElementById('stLogoutCancelBtn')?.addEventListener('click', () => {
+      document.getElementById('stLogoutConfirmModal').classList.add('hidden');
+    });
+    document.getElementById('stLogoutConfirmBtn')?.addEventListener('click', () => {
+      document.getElementById('stLogoutConfirmModal').classList.add('hidden');
+      doStudentLogout();
+    });
+    document.getElementById('stLogoutConfirmModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'stLogoutConfirmModal') e.currentTarget.classList.add('hidden');
+    });
+    document.getElementById('refreshBtn')?.addEventListener('click', loadPortalData);
+    loadPortalData();
+  </script>
+
+
+
+  <script>
+    (function setupStudentDraftAutosave_() {
+      const ids = ['dwNoteInput', 'dwLinkInput', 'dwReplyInput'];
+      function keyFor(id) {
+        const aid = (typeof stState !== 'undefined' && stState.activeAid) ? stState.activeAid : 'global';
+        return 'st_draft_' + aid + '_' + id;
+      }
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          try { localStorage.setItem(keyFor(id), el.value); } catch (e) {}
+        });
+      });
+      // Restore draft when clicking any assignment card/row button
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest && e.target.closest('button[data-aid]');
+        if (!btn) return;
+        setTimeout(() => {
+          ids.forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el || el.value) return;
+            try {
+              const saved = localStorage.getItem(keyFor(id));
+              if (saved) el.value = saved;
+            } catch (e) {}
+          });
+        }, 120);
+      });
+      // Clear draft on successful submit
+      document.getElementById('dwSubmitBtn')?.addEventListener('click', () => {
+        setTimeout(() => {
+          ids.forEach((id) => {
+            try { localStorage.removeItem(keyFor(id)); } catch (e) {}
+          });
+        }, 1500);
+      });
+    })();
+  </script>
+
+  <!-- Quiz Attempt Modal (Anti-Cheat + Timer + Watermark) -->
+  <div id="quizAttemptModal" style="display:none;position:fixed;inset:0;z-index:9990;background:#ffffff;overflow-y:auto;font-family:inherit;">
+    <div id="qaWatermark" style="position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;opacity:0.11;display:none;"></div>
+    <div id="qaBlurCurtain" style="display:none;position:fixed;inset:0;z-index:9995;background:rgba(15,23,42,0.92);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;">
+      <div style="font-size:20px;font-weight:700;">ตรวจพบการออกจากหน้าสอบ</div>
+      <div id="qaBlurMsg" style="font-size:14px;color:#e2e8f0;"></div>
+      <button id="qaResumeBtn" type="button" class="btn btn-primary" style="margin-top:8px;">กลับเข้าทำข้อสอบ</button>
+    </div>
+
+    <div style="max-width:720px;margin:0 auto;padding:18px 16px 40px;position:relative;z-index:3;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:16px;position:sticky;top:0;background:#fff;z-index:4;padding-top:6px;">
+        <div>
+          <div id="qaTitle" style="font-size:16px;font-weight:700;color:#0f172a;">แบบทดสอบ</div>
+          <div id="qaSubInfo" style="font-size:12px;color:#64748b;"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div id="qaTimerBadge" style="display:none;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;padding:5px 10px;border-radius:8px;background:#f1f5f9;color:#0f172a;">--:--</div>
+          <button id="qaCloseBtn" type="button" class="btn" style="padding:5px 10px;">ปิด</button>
+        </div>
+      </div>
+
+      <div id="qaLoadingPane" style="text-align:center;padding:40px 16px;color:#64748b;display:none;">กำลังโหลดแบบทดสอบ...</div>
+      <div id="qaErrorPane" style="display:none;padding:20px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:10px;font-size:14px;"></div>
+
+      <div id="qaCodePane" style="display:none;border:1px solid #e2e8f0;border-radius:12px;padding:20px;max-width:380px;margin:16px auto;">
+        <div style="font-size:15px;font-weight:700;color:#0f172a;margin-bottom:10px;">กรอกรหัสเข้าสอบ</div>
+        <input id="qaAccessCodeInput" type="password" inputmode="numeric" maxlength="6" placeholder="รหัสเข้าสอบ" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;text-align:center;letter-spacing:4px;margin-bottom:10px;">
+        <div id="qaCodeErr" style="display:none;font-size:12.5px;color:#b91c1c;margin-bottom:8px;text-align:center;"></div>
+        <button id="qaCodeSubmitBtn" type="button" class="btn btn-primary" style="width:100%;padding:10px;font-size:14px;">เข้าทำแบบทดสอบ</button>
+      </div>
+
+      <div id="qaIntroPane" style="display:none;border:1px solid #e2e8f0;border-radius:12px;padding:20px;">
+        <div id="qaIntroMeta" style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#334155;margin-bottom:18px;"></div>
+        <button id="qaStartBtn" type="button" class="btn btn-primary" style="width:100%;padding:12px;font-size:15px;">เริ่มทำแบบทดสอบ</button>
+      </div>
+
+      <div id="qaExamPane" style="display:none;-webkit-user-select:none;user-select:none;">
+        <div id="qaSwitchWarnBar" style="display:none;margin-bottom:12px;padding:8px 12px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:600;"></div>
+        <div id="qaProgressBar" style="display:none;margin-bottom:12px;font-size:13px;font-weight:600;color:#475569;"></div>
+        <div id="qaQuestionsWrap" style="display:flex;flex-direction:column;gap:14px;"></div>
+        <button id="qaNextQBtn" type="button" class="btn btn-primary" style="display:none;width:100%;margin-top:20px;padding:12px;font-size:15px;">ข้อถัดไป →</button>
+        <button id="qaSubmitBtn" type="button" class="btn btn-primary" style="width:100%;margin-top:20px;padding:12px;font-size:15px;">ส่งคำตอบ</button>
+      </div>
+
+      <div id="qaResultPane" style="display:none;">
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:22px;text-align:center;margin-bottom:16px;">
+          <div style="font-size:13px;color:#64748b;">สถานะ</div>
+          <div id="qaResultTitle" style="font-size:20px;font-weight:700;color:#0f172a;margin:4px 0;">ส่งคำตอบเรียบร้อย</div>
+          <div id="qaResultScore" style="font-size:28px;font-weight:800;color:#0f172a;margin-top:8px;"></div>
+          <div id="qaResultMeta" style="font-size:13px;color:#64748b;margin-top:8px;"></div>
+        </div>
+        <div id="qaReviewWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    (function () {
+      let qaState = {
+        assignmentId: '',
+        active: false,
+        submitted: false,
+        data: null,
+        answers: {},
+        endAtMs: 0,
+        timerId: null,
+        switchCount: 0,
+        maxSwitches: 3,
+        lastSwitchTs: 0,
+        micPrompting: false,
+        activeRecorders: {},
+      };
+
+      function qaEl(id) { return document.getElementById(id); }
+      function qaEsc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function qaHideAllPanes() {
+        ['qaLoadingPane', 'qaErrorPane', 'qaCodePane', 'qaIntroPane', 'qaExamPane', 'qaResultPane'].forEach((id) => {
+          const el = qaEl(id);
+          if (el) el.style.display = 'none';
+        });
+      }
+      function qaBuildWatermark(text) {
+        const wm = qaEl('qaWatermark');
+        if (!wm) return;
+        const cells = [];
+        for (let i = 0; i < 24; i++) {
+          cells.push(`<div style="transform:rotate(-24deg);white-space:nowrap;font-size:15px;font-weight:700;color:#0f172a;">${qaEsc(text)}</div>`);
+        }
+        wm.style.display = 'grid';
+        wm.style.gridTemplateColumns = 'repeat(3, 1fr)';
+        wm.style.alignItems = 'center';
+        wm.style.justifyItems = 'center';
+        wm.innerHTML = cells.join('');
+      }
+      function qaStopGuards() {
+        qaState.active = false;
+        if (qaState.timerId) { clearInterval(qaState.timerId); qaState.timerId = null; }
+        Object.keys(qaState.activeRecorders || {}).forEach((qid) => {
+          const rec = qaState.activeRecorders[qid];
+          try { if (rec && rec.intervalId) clearInterval(rec.intervalId); } catch (e) {}
+          try { if (rec && rec.mr && rec.mr.state !== 'inactive') rec.mr.stop(); } catch (e) {}
+          try { if (rec && rec.stream) rec.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+        });
+        qaState.activeRecorders = {};
+        const wm = qaEl('qaWatermark');
+        if (wm) wm.style.display = 'none';
+        const curtain = qaEl('qaBlurCurtain');
+        if (curtain) curtain.style.display = 'none';
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        } catch (e) {}
+      }
+      function qaCloseModal() {
+        qaStopGuards();
+        const modal = qaEl('quizAttemptModal');
+        if (modal) modal.style.display = 'none';
+        if (qaState.submitted && typeof loadPortal === 'function') {
+          loadPortal();
+        }
+      }
+      qaEl('qaCloseBtn')?.addEventListener('click', () => {
+        if (qaState.active && !qaState.submitted) {
+          qaRecordSwitch('close_attempt');
+          return;
+        }
+        qaCloseModal();
+      });
+      qaEl('qaResumeBtn')?.addEventListener('click', () => {
+        const curtain = qaEl('qaBlurCurtain');
+        if (curtain) curtain.style.display = 'none';
+      });
+
+      function qaRenderResult(res) {
+        qaStopGuards();
+        qaState.submitted = true;
+        qaHideAllPanes();
+        qaEl('qaTimerBadge').style.display = 'none';
+        const pane = qaEl('qaResultPane');
+        if (pane) pane.style.display = 'block';
+        const r = res.result || {};
+        qaEl('qaResultTitle').textContent = r.autoSubmitted ? 'ส่งคำตอบอัตโนมัติ' : 'ส่งคำตอบเรียบร้อย';
+        const pfTxt = r.passStatus === 'PASS' ? 'ผ่าน' : (r.passStatus === 'FAIL' ? 'ไม่ผ่าน' : '');
+        const pfColor = r.passStatus === 'PASS' ? '#15803d' : '#b91c1c';
+        const showAutoScoreNow = !r.hasWritten && (res.autoPublishObjective !== false || r.status === 'GRADED');
+        const scoreDisp = r.totalScore !== null && r.totalScore !== undefined
+          ? `${r.totalScore} / ${r.maxScore}`
+          : (showAutoScoreNow ? `${r.autoScore} / ${r.maxScore}` : (r.hasWritten ? 'รอครูตรวจให้คะแนน' : 'รอครูประกาศคะแนน'));
+        qaEl('qaResultScore').innerHTML = `${qaEsc(scoreDisp)}${pfTxt ? ` <span style="display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;color:${pfColor};background:${r.passStatus === 'PASS' ? '#dcfce7' : '#fee2e2'};">${pfTxt}</span>` : ''}`;
+        qaEl('qaResultMeta').textContent =
+          (r.hasWritten ? `คะแนนตรวจอัตโนมัติเบื้องต้น ${r.autoScore} • ` : '') +
+          `สลับแท็บ ${r.tabSwitchCount || 0} ครั้ง`;
+        const rev = qaEl('qaReviewWrap');
+        if (rev) {
+          if (res.showAnswers && Array.isArray(r.review) && r.review.length) {
+            rev.innerHTML = r.review.map((item, idx) => {
+              let ansTxt = '';
+              if (item.type === 'MCQ') {
+                ansTxt = `คำตอบที่เลือก: ${item.studentAnswer !== null && item.choices[item.studentAnswer] !== undefined ? qaEsc(item.choices[item.studentAnswer]) : '-'} • เฉลย: <strong>${qaEsc(item.choices[item.correctIndex] || '-')}</strong>`;
+              } else if (item.type === 'CHECKBOX') {
+                const picked = Array.isArray(item.studentAnswer) ? item.studentAnswer.map((ci) => qaEsc(item.choices[ci] || ci)).join(', ') : '-';
+                const key = Array.isArray(item.correctIndices) ? item.correctIndices.map((ci) => qaEsc(item.choices[ci] || ci)).join(', ') : '-';
+                ansTxt = `คำตอบที่เลือก: ${picked || '-'} • เฉลย: <strong>${key || '-'}</strong>`;
+              } else if (item.type === 'AUDIO') {
+                const url = item.studentAnswer && item.studentAnswer.url ? item.studentAnswer.url : '';
+                ansTxt = url
+                  ? `<audio controls preload="none" src="${qaEsc(url)}" style="width:100%;height:36px;margin-top:4px;"></audio>`
+                  : 'ไม่ได้อัดเสียง';
+                if (item.modelAnswer) ansTxt += `<br>เกณฑ์ประเมิน: <strong>${qaEsc(item.modelAnswer)}</strong>`;
+              } else {
+                ansTxt = `คำตอบ: ${qaEsc(item.studentAnswer || '-')}${item.modelAnswer ? `<br>${item.type === 'SHORT' ? 'เฉลย' : 'แนวคำตอบ'}: <strong>${qaEsc(item.modelAnswer)}</strong>` : ''}`;
+              }
+              return `<div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:13px;">
+                <div style="font-weight:600;margin-bottom:4px;">ข้อ ${idx + 1}. ${qaEsc(item.prompt)}</div>
+                <div style="color:#334155;">${ansTxt}</div>
+              </div>`;
+            }).join('');
+          } else {
+            rev.innerHTML = '';
+          }
+        }
+      }
+
+      function qaSubmit(autoSubmitted) {
+        if (!qaState.active || qaState.submitted || qaState.micPrompting) return;
+        const btn = qaEl('qaSubmitBtn');
+        if (btn) { btn.disabled = true; btn.textContent = 'กำลังส่งคำตอบ...'; }
+        qaStopGuards();
+        const uid = (typeof stState !== 'undefined' && stState.uid) || '';
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (btn) { btn.disabled = false; btn.textContent = 'ส่งคำตอบ'; }
+            if (!res || !res.ok) {
+              qaHideAllPanes();
+              qaEl('qaErrorPane').style.display = 'block';
+              qaEl('qaErrorPane').textContent = (res && res.error) || 'ส่งคำตอบไม่สำเร็จ';
+              return;
+            }
+            qaRenderResult(res);
+          })
+          .withFailureHandler((err) => {
+            if (btn) { btn.disabled = false; btn.textContent = 'ส่งคำตอบ'; }
+            qaHideAllPanes();
+            qaEl('qaErrorPane').style.display = 'block';
+            qaEl('qaErrorPane').textContent = 'เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err);
+          })
+          .submitStudentQuiz(uid, qaState.assignmentId, qaState.answers, Boolean(autoSubmitted), qaState.sessionToken || '');
+      }
+
+      function qaRecordSwitch(reason) {
+        if (!qaState.active || qaState.submitted) return;
+        const now = Date.now();
+        if (now - qaState.lastSwitchTs < 1200) return; // debounce blur + visibilitychange pair
+        qaState.lastSwitchTs = now;
+        qaState.switchCount += 1;
+        const warn = qaEl('qaSwitchWarnBar');
+        if (warn) {
+          warn.style.display = 'block';
+          warn.textContent = `สลับออกจากหน้าสอบ ${qaState.switchCount}${qaState.maxSwitches > 0 ? '/' + qaState.maxSwitches : ''} ครั้ง`;
+        }
+        if (!qaState.data || qaState.data.blurOnLeave !== false) {
+          const curtain = qaEl('qaBlurCurtain');
+          const msg = qaEl('qaBlurMsg');
+          if (curtain && msg) {
+            msg.textContent = qaState.maxSwitches > 0
+              ? `สลับแท็บแล้ว ${qaState.switchCount} / ${qaState.maxSwitches} ครั้ง`
+              : `บันทึกการออกจากหน้าสอบแล้ว (${qaState.switchCount} ครั้ง)`;
+            curtain.style.display = 'flex';
+          }
+        }
+        const uid = (typeof stState !== 'undefined' && stState.uid) || '';
+        google.script.run
+          .withSuccessHandler((r) => {
+            if (r && r.ok && r.exceeded) {
+              qaSubmit(true);
+            }
+          })
+          .logQuizTabSwitch(uid, qaState.assignmentId, reason);
+        if (qaState.maxSwitches > 0 && qaState.switchCount >= qaState.maxSwitches) {
+          qaSubmit(true);
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) qaRecordSwitch('visibility_hidden');
+      });
+      window.addEventListener('blur', () => {
+        if (qaState.active) qaRecordSwitch('window_blur');
+      });
+      document.addEventListener('fullscreenchange', () => {
+        if (qaState.active && qaState.data && qaState.data.requireFullscreen && !document.fullscreenElement) {
+          qaRecordSwitch('exit_fullscreen');
+        }
+      });
+      ['copy', 'paste', 'cut', 'contextmenu'].forEach((evt) => {
+        document.addEventListener(evt, (e) => {
+          if (qaState.active) e.preventDefault();
+        });
+      });
+
+      function qaStartTimer() {
+        const badge = qaEl('qaTimerBadge');
+        if (!qaState.endAtMs) {
+          if (badge) { badge.style.display = 'inline-block'; badge.textContent = 'ไม่จำกัดเวลา'; }
+          return;
+        }
+        if (badge) badge.style.display = 'inline-block';
+        function update() {
+          const rem = qaState.endAtMs - Date.now();
+          if (rem <= 0) {
+            if (badge) badge.textContent = '00:00';
+            qaSubmit(true);
+            return;
+          }
+          const sec = Math.ceil(rem / 1000);
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          if (badge) {
+            badge.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            if (sec <= 300) { badge.style.background = '#fee2e2'; badge.style.color = '#dc2626'; }
+            else { badge.style.background = '#f1f5f9'; badge.style.color = '#0f172a'; }
+          }
+        }
+        update();
+        qaState.timerId = setInterval(update, 1000);
+      }
+
+      function qaFormatSec(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      function qaStartAudioRec(qid, maxSec) {
+        const statusEl = qaEl('qaAudioStatus_' + qid);
+        const recBtn = qaEl('qaAudioRecBtn_' + qid);
+        const stopBtn = qaEl('qaAudioStopBtn_' + qid);
+        const previewEl = qaEl('qaAudioPreview_' + qid);
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          if (statusEl) statusEl.textContent = 'เบราว์เซอร์นี้ไม่รองรับการอัดเสียง';
+          return;
+        }
+        qaState.micPrompting = true;
+        if (statusEl) statusEl.textContent = 'กำลังขออนุญาตใช้ไมโครโฟน...';
+        navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+          setTimeout(() => { qaState.micPrompting = false; }, 600);
+          const chunks = [];
+          const mimePrefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+          const pickedMime = mimePrefs.find((m) => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+          const mr = pickedMime ? new MediaRecorder(stream, { mimeType: pickedMime }) : new MediaRecorder(stream);
+          let elapsed = 0;
+          if (recBtn) recBtn.style.display = 'none';
+          if (stopBtn) stopBtn.style.display = 'inline-flex';
+          if (statusEl) statusEl.textContent = `กำลังอัดเสียง 00:00 / ${qaFormatSec(maxSec)}`;
+          const intervalId = setInterval(() => {
+            elapsed += 1;
+            if (statusEl) statusEl.textContent = `กำลังอัดเสียง ${qaFormatSec(elapsed)} / ${qaFormatSec(maxSec)}`;
+            if (elapsed >= maxSec) {
+              try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {}
+            }
+          }, 1000);
+          qaState.activeRecorders[qid] = { mr, stream, intervalId };
+          mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+          mr.onstop = () => {
+            clearInterval(intervalId);
+            stream.getTracks().forEach((t) => t.stop());
+            delete qaState.activeRecorders[qid];
+            if (stopBtn) stopBtn.style.display = 'none';
+            if (recBtn) { recBtn.style.display = 'inline-flex'; recBtn.textContent = 'อัดเสียงใหม่'; }
+            const finalMime = (mr.mimeType || pickedMime || 'audio/webm').split(';')[0];
+            const blob = new Blob(chunks, { type: finalMime });
+            const localUrl = URL.createObjectURL(blob);
+            if (previewEl) { previewEl.src = localUrl; previewEl.style.display = 'block'; }
+            if (statusEl) statusEl.textContent = 'กำลังอัปโหลดไฟล์เสียง...';
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const uid = (typeof stState !== 'undefined' && stState.uid) || '';
+              google.script.run
+                .withSuccessHandler((res) => {
+                  if (!res || !res.ok) {
+                    if (statusEl) statusEl.textContent = (res && res.error) || 'อัปโหลดเสียงไม่สำเร็จ';
+                    return;
+                  }
+                  qaState.answers[qid] = { url: res.url, viewUrl: res.viewUrl, fileId: res.fileId, name: res.name, durationSec: elapsed };
+                  if (statusEl) statusEl.textContent = `บันทึกเสียงแล้ว (${qaFormatSec(elapsed)})`;
+                })
+                .withFailureHandler((err) => {
+                  if (statusEl) statusEl.textContent = 'อัปโหลดไม่สำเร็จ: ' + (err && err.message ? err.message : err);
+                })
+                .uploadStudentQuizAudio(uid, qaState.assignmentId, qid, String(reader.result || ''), finalMime, '');
+            };
+            reader.readAsDataURL(blob);
+          };
+          mr.start();
+        }).catch(() => {
+          qaState.micPrompting = false;
+          if (statusEl) statusEl.textContent = 'ไม่สามารถเข้าถึงไมโครโฟนได้';
+        });
+      }
+
+      function qaRenderQuestions() {
+        const d = qaState.data;
+        const wrap = qaEl('qaQuestionsWrap');
+        if (!wrap || !d) return;
+        wrap.innerHTML = (d.questions || []).map((q, idx) => {
+          const reqMark = q.required ? ' <span style="color:#dc2626;">*</span>' : '';
+          const headerHtml = `<div style="font-size:14px;font-weight:700;color:#0f172a;margin-bottom:10px;">ข้อ ${idx + 1}. ${qaEsc(q.prompt)}${reqMark} <span style="font-size:12px;color:#64748b;font-weight:500;">(${q.points} คะแนน)</span></div>`;
+          if (q.type === 'WRITTEN') {
+            return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;">
+              ${headerHtml}
+              <textarea data-qa-written="${qaEsc(q.id)}" rows="4" placeholder="พิมพ์คำตอบ..." style="width:100%;font-family:inherit;font-size:14px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;"></textarea>
+            </div>`;
+          }
+          if (q.type === 'SHORT') {
+            return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;">
+              ${headerHtml}
+              <input type="text" data-qa-short="${qaEsc(q.id)}" placeholder="พิมพ์คำตอบสั้น ๆ..." style="width:100%;font-family:inherit;font-size:14px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;">
+            </div>`;
+          }
+          if (q.type === 'AUDIO') {
+            const maxSec = Number(q.maxDurationSec || 120);
+            return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;">
+              ${headerHtml}
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;">
+                <button type="button" id="qaAudioRecBtn_${qaEsc(q.id)}" data-qa-rec="${qaEsc(q.id)}" data-qa-maxsec="${maxSec}" class="btn btn-primary" style="padding:8px 14px;font-size:13px;">เริ่มอัดเสียง</button>
+                <button type="button" id="qaAudioStopBtn_${qaEsc(q.id)}" data-qa-stop="${qaEsc(q.id)}" class="btn" style="display:none;padding:8px 14px;font-size:13px;background:#fee2e2;color:#dc2626;border:1px solid #fecaca;">หยุดอัด</button>
+                <span id="qaAudioStatus_${qaEsc(q.id)}" style="font-size:12.5px;color:#475569;">สูงสุด ${qaFormatSec(maxSec)}</span>
+              </div>
+              <audio id="qaAudioPreview_${qaEsc(q.id)}" controls style="display:none;width:100%;height:38px;"></audio>
+            </div>`;
+          }
+          if (q.type === 'CHECKBOX') {
+            const choicesHtml = (q.choices || []).map((ch) => `
+              <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;cursor:pointer;font-size:14px;color:#0f172a;background:#fff;">
+                <input type="checkbox" value="${ch.origIdx}" data-qa-checkbox="${qaEsc(q.id)}" style="width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:#0f172a;">
+                <span>${qaEsc(ch.text)}</span>
+              </label>`).join('');
+            return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;">
+              ${headerHtml}
+              <div style="display:flex;flex-direction:column;gap:8px;">${choicesHtml}</div>
+            </div>`;
+          }
+          const choicesHtml = (q.choices || []).map((ch) => `
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;cursor:pointer;font-size:14px;color:#0f172a;background:#fff;">
+              <input type="radio" name="qa_q_${qaEsc(q.id)}" value="${ch.origIdx}" data-qa-mcq="${qaEsc(q.id)}" style="width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:#0f172a;">
+              <span>${qaEsc(ch.text)}</span>
+            </label>`).join('');
+          return `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:14px;background:#fff;">
+            ${headerHtml}
+            <div style="display:flex;flex-direction:column;gap:8px;">${choicesHtml}</div>
+          </div>`;
+        }).join('');
+
+        wrap.querySelectorAll('[data-qa-mcq]').forEach((el) => {
+          el.addEventListener('change', () => { qaState.answers[el.dataset.qaMcq] = Number(el.value); });
+        });
+        wrap.querySelectorAll('[data-qa-checkbox]').forEach((el) => {
+          el.addEventListener('change', () => {
+            const qid = el.dataset.qaCheckbox;
+            if (!Array.isArray(qaState.answers[qid])) qaState.answers[qid] = [];
+            const val = Number(el.value);
+            if (el.checked) {
+              if (!qaState.answers[qid].includes(val)) qaState.answers[qid].push(val);
+            } else {
+              qaState.answers[qid] = qaState.answers[qid].filter((n) => n !== val);
+            }
+          });
+        });
+        wrap.querySelectorAll('[data-qa-short]').forEach((el) => {
+          el.addEventListener('input', () => { qaState.answers[el.dataset.qaShort] = el.value; });
+        });
+        wrap.querySelectorAll('[data-qa-written]').forEach((el) => {
+          el.addEventListener('input', () => { qaState.answers[el.dataset.qaWritten] = el.value; });
+        });
+        wrap.querySelectorAll('[data-qa-rec]').forEach((el) => {
+          el.addEventListener('click', () => qaStartAudioRec(el.dataset.qaRec, Number(el.dataset.qaMaxsec) || 120));
+        });
+        wrap.querySelectorAll('[data-qa-stop]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const rec = qaState.activeRecorders[el.dataset.qaStop];
+            try { if (rec && rec.mr && rec.mr.state !== 'inactive') rec.mr.stop(); } catch (e) {}
+          });
+        });
+      }
+
+      function qaApplyOneByOneView() {
+        const isObo = Boolean(qaState.data && qaState.data.oneByOne);
+        const qs = (qaState.data && qaState.data.questions) || [];
+        const prog = qaEl('qaProgressBar');
+        const nextBtn = qaEl('qaNextQBtn');
+        const subBtn = qaEl('qaSubmitBtn');
+        const wrap = qaEl('qaQuestionsWrap');
+        if (!wrap) return;
+        const cards = Array.from(wrap.children);
+        if (!isObo || qs.length <= 1) {
+          if (prog) prog.style.display = 'none';
+          if (nextBtn) nextBtn.style.display = 'none';
+          if (subBtn) subBtn.style.display = 'block';
+          cards.forEach((c) => { c.style.display = ''; });
+          return;
+        }
+        const idx = Math.max(0, Math.min(qs.length - 1, qaState.currentIdx || 0));
+        qaState.currentIdx = idx;
+        if (prog) {
+          prog.style.display = 'block';
+          prog.textContent = `ข้อ ${idx + 1} / ${qs.length}`;
+        }
+        cards.forEach((c, ci) => { c.style.display = ci === idx ? '' : 'none'; });
+        const isLast = idx >= qs.length - 1;
+        if (nextBtn) nextBtn.style.display = isLast ? 'none' : 'block';
+        if (subBtn) subBtn.style.display = isLast ? 'block' : 'none';
+      }
+      qaEl('qaNextQBtn')?.addEventListener('click', () => {
+        if (!qaState.data) return;
+        qaState.currentIdx = (qaState.currentIdx || 0) + 1;
+        qaApplyOneByOneView();
+        try { qaEl('quizAttemptModal').scrollTop = 0; } catch (e) {}
+      });
+      qaEl('qaStartBtn')?.addEventListener('click', () => {
+        if (!qaState.data) return;
+        if (qaState.data.requireFullscreen) {
+          try {
+            const target = qaEl('quizAttemptModal') || document.documentElement;
+            if (target && target.requestFullscreen) target.requestFullscreen().catch(() => {});
+          } catch (e) {}
+        }
+        qaHideAllPanes();
+        qaEl('qaExamPane').style.display = 'block';
+        qaState.active = true;
+        qaState.submitted = false;
+        qaState.currentIdx = 0;
+        qaState.endAtMs = qaState.data.endAtMs || 0;
+        const stamp = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        qaBuildWatermark(`${qaState.data.studentName || ''} • ${qaState.data.studentId || ''} • ${stamp}`);
+        qaRenderQuestions();
+        qaApplyOneByOneView();
+        qaStartTimer();
+      });
+      qaEl('qaSubmitBtn')?.addEventListener('click', () => qaSubmit(false));
+
+      function qaFetchAttempt(accessCodeVal) {
+        const uid = (typeof stState !== 'undefined' && stState.uid) || '';
+        qaHideAllPanes();
+        qaEl('qaLoadingPane').style.display = 'block';
+        google.script.run
+          .withSuccessHandler((res) => {
+            qaHideAllPanes();
+            if (!res || !res.ok) {
+              if (res && res.needAccessCode) {
+                qaEl('qaCodePane').style.display = 'block';
+                const errEl = qaEl('qaCodeErr');
+                if (errEl) {
+                  if (accessCodeVal) { errEl.style.display = 'block'; errEl.textContent = res.error || 'รหัสเข้าสอบไม่ถูกต้อง'; }
+                  else { errEl.style.display = 'none'; errEl.textContent = ''; }
+                }
+                const inp = qaEl('qaAccessCodeInput');
+                if (inp) setTimeout(() => inp.focus(), 30);
+                return;
+              }
+              qaEl('qaErrorPane').style.display = 'block';
+              qaEl('qaErrorPane').textContent = (res && res.error) || 'ไม่สามารถเปิดแบบทดสอบได้';
+              return;
+            }
+            if (res.alreadySubmitted) {
+              qaRenderResult(res);
+              return;
+            }
+            qaState.data = res;
+            qaState.sessionToken = res.sessionToken || '';
+            qaState.switchCount = Number(res.tabSwitchCount || 0);
+            qaState.maxSwitches = Number(res.maxTabSwitches || 0);
+            const durTxt = res.unlimitedTime ? 'ไม่จำกัดเวลา' : `${res.durationMin} นาที`;
+            const swTxt = res.maxTabSwitches > 0 ? `จำกัดสลับแท็บ ${res.maxTabSwitches} ครั้ง` : 'บันทึกการสลับแท็บ';
+            const modeTxt = res.oneByOne ? 'แสดงทีละข้อ (ห้ามย้อนกลับ)' : 'แสดงทุกข้อ';
+            const passTxt = res.passingScore !== null && res.passingScore !== undefined ? `<div>เกณฑ์ผ่าน: <strong>${res.passingScore} คะแนน</strong></div>` : '';
+            qaEl('qaIntroMeta').innerHTML = `
+              <div>จำนวนข้อ: <strong>${(res.questions || []).length} ข้อ</strong></div>
+              <div>คะแนนเต็ม: <strong>${res.maxScore} คะแนน</strong></div>
+              ${passTxt}
+              <div>เวลาสอบ: <strong>${durTxt}</strong></div>
+              <div>รูปแบบ: <strong>${modeTxt}</strong></div>
+              <div>การควบคุมหน้าสอบ: <strong>${swTxt}</strong></div>`;
+            qaEl('qaIntroPane').style.display = 'block';
+          })
+          .withFailureHandler((err) => {
+            qaHideAllPanes();
+            qaEl('qaErrorPane').style.display = 'block';
+            qaEl('qaErrorPane').textContent = 'เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err);
+          })
+          .getStudentQuizForAttempt(uid, qaState.assignmentId, accessCodeVal || '');
+      }
+      qaEl('qaCodeSubmitBtn')?.addEventListener('click', () => {
+        const code = (qaEl('qaAccessCodeInput')?.value || '').trim();
+        qaFetchAttempt(code);
+      });
+      qaEl('qaAccessCodeInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const code = (qaEl('qaAccessCodeInput')?.value || '').trim();
+          qaFetchAttempt(code);
+        }
+      });
+
+      window.openQuizAttemptModal_ = function (assignObj) {
+        qaStopGuards();
+        qaState = {
+          assignmentId: assignObj.assignment_id,
+          active: false,
+          submitted: false,
+          data: null,
+          sessionToken: '',
+          currentIdx: 0,
+          answers: {},
+          endAtMs: 0,
+          timerId: null,
+          switchCount: 0,
+          maxSwitches: 3,
+          lastSwitchTs: 0,
+          micPrompting: false,
+          activeRecorders: {},
+        };
+        qaEl('qaTitle').textContent = assignObj.title || 'แบบทดสอบ';
+        qaEl('qaSubInfo').textContent = assignObj.course_name || '';
+        qaEl('qaTimerBadge').style.display = 'none';
+        qaEl('qaSwitchWarnBar').style.display = 'none';
+        if (qaEl('qaAccessCodeInput')) qaEl('qaAccessCodeInput').value = '';
+        qaEl('quizAttemptModal').style.display = 'block';
+        qaFetchAttempt('');
+      };
+    })();
+  </script><script id="em-hinge-script">
+(function() {
+  function initHinge() {
+    var sb = document.getElementById('ptSidebar') || document.getElementById('stSidebar');
+    if (!sb || document.getElementById('emHingeBtn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'emHingeBtn';
+    btn.type = 'button';
+    btn.className = 'em-hinge-btn';
+    btn.title = 'พับ / กางเมนู';
+    btn.setAttribute('aria-label', 'พับหรือกางเมนูด้านซ้าย');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M15 15l-3-3 3-3"/></svg>';
+    sb.appendChild(btn);
+    try {
+      if (localStorage.getItem('em_sb_collapsed') === '1') {
+        document.body.classList.add('em-sb-collapsed');
+      }
+    } catch (e) {}
+    btn.addEventListener('click', function() {
+      var collapsed = document.body.classList.toggle('em-sb-collapsed');
+      try { localStorage.setItem('em_sb_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHinge);
+  } else {
+    initHinge();
+  }
+})();
+</script>
+</body>
+</html>

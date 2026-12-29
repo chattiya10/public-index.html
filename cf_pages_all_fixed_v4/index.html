@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom Hub — ระบบจัดการชั้นเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef4ef;
+      --surface: #ffffff;
+      --surface-soft: #f3f7f4;
+      --border: #dce6df;
+      --border-hover: #c4d5c9;
+      --text: #1f3a2e;
+      --text-muted: #566b60;
+      --text-subtle: #8b92a6;
+      --primary: #2f6b55;
+      --primary-hover: #245543;
+      --primary-soft: #eaf2ec;
+      --line: #06c755;
+      --line-hover: #05b04b;
+      --green-soft: #ecfdf5;
+      --green-text: #047857;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-shell: 0 20px 60px -30px rgba(22, 24, 35, 0.10), 0 1px 3px rgba(22, 24, 35, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1080px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-shell);
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: #fcfcfe;
+      border-right: 1px solid var(--border);
+      padding: 24px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      letter-spacing: 0.04em;
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .nav-item:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #b9cbbd;
+      flex-shrink: 0;
+    }
+
+    .status-dot.online {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+
+    .status-dot.offline {
+      background: #ef4444;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 40px 40px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    /* Hero */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+
+    .headline {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.28;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      max-width: 720px;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      max-width: 640px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #d5dae5;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+      border-color: #b8c0d2;
+      transform: translateY(-1px);
+    }
+
+    .btn-line {
+      background: var(--line);
+      color: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .btn-line:hover {
+      background: var(--line-hover);
+      border-color: var(--line-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Notice toast when LINE OA URL not configured yet */
+    .notice {
+      display: none;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 9px;
+      margin-top: 2px;
+    }
+
+    .notice.show {
+      display: inline-block;
+    }
+
+    /* How-to steps */
+    .steps-section {
+      border-top: 1px solid var(--border);
+      padding-top: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-card-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .role-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .pill-teacher {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .pill-student {
+      color: var(--green-text);
+      background: var(--green-soft);
+    }
+
+    .step-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .step-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #d5dae5;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-list strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .step-list code {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .mobile-status {
+      display: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .headline {
+        font-size: 25px;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .page-wrap {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
+      .shell {
+        grid-template-columns: 1fr;
+        border-radius: 16px;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 14px 16px;
+        gap: 12px;
+      }
+
+      .nav-group-label,
+      .sidebar-footer {
+        display: none;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        gap: 6px;
+        scrollbar-width: none;
+      }
+
+      .nav-list::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-item {
+        white-space: nowrap;
+        padding: 7px 11px;
+        font-size: 13px;
+        background: var(--surface-soft);
+      }
+
+      .main {
+        padding: 24px 18px 24px;
+        gap: 24px;
+      }
+
+      .headline {
+        font-size: 22px;
+      }
+
+      .btn-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 0 12px;
+        font-size: 13px;
+      }
+
+      .mobile-status {
+        display: flex;
+        justify-content: center;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 460px) {
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+<style id="emedley-sage-theme">
+  :root {
+    --bg: #eff3ee !important;
+    --surface: #ffffff !important;
+    --surface-soft: #f6f8f5 !important;
+    --surface-muted: #e8efe9 !important;
+    --border: #e3e8e2 !important;
+    --border-hover: #c5d3c8 !important;
+    --border-strong: #c8d4ca !important;
+    --text: #1c2b24 !important;
+    --ink: #1c2b24 !important;
+    --text-secondary: #4a5e54 !important;
+    --text-muted: #708078 !important;
+    --primary: #2d6a4f !important;
+    --primary-hover: #23553f !important;
+    --primary-soft: #eaf4ee !important;
+    --primary-border: #bfd8c8 !important;
+    --accent-warm: #d97736 !important;
+    --accent-warm-soft: #fff2e6 !important;
+    --accent-warm-border: #f7d9bd !important;
+    --success: #256f4d !important;
+    --success-soft: #e6f5ed !important;
+    --success-border: #b6dec9 !important;
+    --warn: #c46a24 !important;
+    --warn-soft: #fff3e6 !important;
+    --warn-border: #f5d3b2 !important;
+    --danger: #b93838 !important;
+    --danger-soft: #fef0f0 !important;
+    --danger-border: #f2c9c9 !important;
+  }
+
+  /* Emedley Signature Soft Beige-to-Sage Outer Backdrop */
+  html, body {
+    background: linear-gradient(155deg, #f3ece0 0%, #eff2eb 44%, #c4d8cb 100%) !important;
+    background-attachment: fixed !important;
+    color: #1c2b24 !important;
+    overflow-x: hidden !important;
+    margin: 0;
+  }
+
+  /* Floating Rounded White App Frame (Desktop) */
+  .app, .app-shell, .layout, .portal-shell, .shell {
+    background: #fcfdfc !important;
+    border-radius: 24px !important;
+    margin: 14px auto !important;
+    max-width: 1400px !important;
+    width: calc(100% - 28px) !important;
+    min-height: calc(100vh - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 24px 60px -24px rgba(28, 43, 36, 0.16) !important;
+    overflow: hidden !important;
+  }
+
+  .main, .main-area {
+    background: #f9fbf9 !important;
+    padding: 20px 24px 28px !important;
+  }
+
+  /* Emedley Left White Sidebar */
+  aside.sidebar, #ptSidebar, #stSidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #ecefe9 !important;
+    box-shadow: none !important;
+  }
+
+  #ptSidebar .nav-item, #stSidebar .nav-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    color: #4b5e54 !important;
+    border: 1px solid transparent !important;
+    transition: all .15s ease !important;
+  }
+  #ptSidebar .nav-item::before, #stSidebar .nav-item::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #cdd8d0;
+    flex-shrink: 0;
+  }
+  #ptSidebar .nav-item:hover:not(.active), #stSidebar .nav-item:hover:not(.active) {
+    background: #f4f7f4 !important;
+    color: #1c2b24 !important;
+  }
+  #ptSidebar .nav-item.active, #stSidebar .nav-item.active,
+  .sidebar .nav-item.active, .nav-item.active {
+    background: #fff2e6 !important;
+    color: #d97736 !important;
+    border: 1px solid #f7d9bd !important;
+    font-weight: 700 !important;
+  }
+  #ptSidebar .nav-item.active::before, #stSidebar .nav-item.active::before {
+    background: #d97736 !important;
+    width: 8px; height: 8px;
+    box-shadow: 0 0 0 4px rgba(217, 119, 54, 0.14);
+  }
+
+  /* Emedley Warm-Tan -> Deep-Sage Hero Banner */
+  .em-hero {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    background: linear-gradient(106deg, #c7a570 0%, #9fa67b 38%, #548466 74%, #2b6448 100%) !important;
+    border-radius: 20px !important;
+    padding: 20px 26px !important;
+    margin-bottom: 18px !important;
+    color: #ffffff !important;
+    min-height: 118px !important;
+    max-height: 148px !important;
+    overflow: hidden !important;
+    box-shadow: 0 12px 26px -14px rgba(43, 100, 72, 0.42) !important;
+  }
+  .em-hero-text { min-width: 0 !important; flex: 1 !important; }
+  .em-hero-eyebrow {
+    font-size: 11px !important; font-weight: 700 !important;
+    color: rgba(255,255,255,0.92) !important;
+    margin-bottom: 5px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  .em-hero-title {
+    margin: 0 !important; font-size: 19px !important; font-weight: 700 !important;
+    line-height: 1.32 !important; color: #ffffff !important;
+  }
+  .em-hero-cta {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important;
+    margin-top: 10px !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    color: #1c2b24 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border: none !important;
+    text-decoration: none !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08) !important;
+  }
+  .em-hero-sub {
+    margin: 4px 0 0 !important; font-size: 12.5px !important; color: rgba(255,255,255,0.88) !important;
+  }
+  .em-hero-art {
+    width: 152px !important; height: 84px !important;
+    max-width: 152px !important; max-height: 84px !important;
+    flex-shrink: 0 !important; display: block !important;
+  }
+
+  /* Emedley White Cards with Soft Rounded Corners */
+  .card, .panel, .kpi, .kpi-card, .stat-card, .login-card, .auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e8ece7 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 16px -8px rgba(28, 43, 36, 0.06) !important;
+  }
+  .panel-head {
+    background: #fbfcfb !important;
+    border-bottom: 1px solid #ecefe9 !important;
+    border-radius: 18px 18px 0 0 !important;
+  }
+
+  /* 4 KPI Cards — Signature Emedley Colored Accent Top/Left */
+  .kpi, .kpi-card {
+    position: relative !important;
+    padding: 16px 18px !important;
+  }
+  .kpi::after, .kpi-card::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 14px !important; right: 14px !important;
+    width: 10px !important; height: 10px !important;
+    border-radius: 50% !important;
+    background: #f59e5a !important;
+  }
+  .kpi:nth-child(2)::after, .kpi-card:nth-child(2)::after { background: #3b8d69 !important; }
+  .kpi:nth-child(3)::after, .kpi-card:nth-child(3)::after { background: #1e2a24 !important; }
+  .kpi:nth-child(4)::after, .kpi-card:nth-child(4)::after { background: #22c55e !important; }
+  .kpi-value {
+    color: #1c2b24 !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .kpi-label {
+    color: #6f8077 !important;
+    font-weight: 600 !important;
+  }
+
+  /* Index.html .hero — Soft Clean Light Sage Card (Crisp readable dark text) */
+  .hero {
+    background: linear-gradient(122deg, #f3ece0 0%, #eff4ee 55%, #dfece3 100%) !important;
+    border: 1px solid #dbe6dc !important;
+    border-radius: 20px !important;
+    padding: 28px 28px 24px !important;
+    color: #1c2b24 !important;
+    box-shadow: none !important;
+  }
+  .hero *, .hero h1, .hero h2, .hero p { color: #1c2b24 !important; }
+  .hero .btn-primary, .hero a.btn-primary {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #ffffff !important;
+  }
+  .hero .btn-line, .hero a.btn-line, .hero a[href*="line.me"] {
+    background: #06c755 !important; border-color: #06c755 !important; color: #ffffff !important;
+  }
+  .hero .btn-outline, .hero a.btn-outline {
+    background: #ffffff !important; border-color: #cbd8ce !important; color: #1c2b24 !important;
+  }
+
+  /* Buttons & Active Filter Pills */
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger) {
+    background: #2d6a4f !important;
+    border-color: #2d6a4f !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+  }
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger):hover {
+    background: #23553f !important;
+    border-color: #23553f !important;
+  }
+  .btn-outline {
+    background: #ffffff !important;
+    border-color: #d2ddd4 !important;
+    color: #2a4236 !important;
+    border-radius: 12px !important;
+  }
+  .rev-chip.active, .pt-seg-btn.active {
+    background: #2d6a4f !important;
+    border-color: #2d6a4f !important;
+    color: #ffffff !important;
+  }
+  .rev-chip { border-radius: 999px !important; }
+
+  /* Pill Inputs */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    border-color: #d4dfd6 !important;
+    border-radius: 12px !important;
+    background-color: #fafcfa !important;
+    color: #1c2b24 !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #2d6a4f !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.14) !important;
+    outline: none !important;
+  }
+
+  th {
+    background: #f5f8f5 !important;
+    color: #4a5e54 !important;
+    border-bottom: 1px solid #e3e8e2 !important;
+  }
+  td { border-bottom: 1px solid #eef2ee !important; }
+
+  /* Mobile Tidy Layout (<= 768px) */
+  .pt-mobile-topbar, .mobile-topbar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid #e3e8e2 !important;
+  }
+  @media (max-width: 768px) {
+    .app, .app-shell, .layout, .portal-shell, .shell {
+      border-radius: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .main, .main-area { padding: 12px 12px 24px !important; }
+    .em-hero { padding: 16px !important; min-height: auto !important; max-height: none !important; border-radius: 16px !important; }
+    .em-hero-title { font-size: 16px !important; }
+    .em-hero-art { display: none !important; }
+    .hero { padding: 18px 16px !important; }
+    .kpi, .kpi-card { padding: 13px 14px !important; }
+    .btn { min-height: 40px; }
+    .tabs, .tab-bar, .nav-tabs, .chip-row {
+      overflow-x: auto !important; flex-wrap: nowrap !important;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .table-wrap, .table-responsive, .table-container {
+      overflow-x: auto !important; -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+
+<link id="em-font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" />
+<link id="em-line-seed-font" href="https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css" rel="stylesheet" />
+<style id="emedley-master-apple">
+  /* 1. iPhone Native Thai Font + Clean Fallback for Windows/Android */
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a, td, th, li, label {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Sukhumvit Set", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 2. Signature Emedley Outer Soft Gradient Canvas */
+  html, body {
+    background: linear-gradient(155deg, #f3ece0 0%, #eff2eb 42%, #bfd6c7 100%) !important;
+    background-attachment: fixed !important;
+    color: #1a2a23 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* 3. Floating Rounded White Shell */
+  .app, .app-shell, .layout, .portal-shell, .shell {
+    background: #f5f7f4 !important;
+    border-radius: 26px !important;
+    margin: 14px auto !important;
+    max-width: 1420px !important;
+    width: calc(100% - 28px) !important;
+    min-height: calc(100vh - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 26px 64px -26px rgba(26, 42, 35, 0.22) !important;
+    overflow: hidden !important;
+  }
+
+  /* 4. Separate Crisp White Sidebar + Real Collapsible Hinge Toggle */
+  aside.sidebar, #ptSidebar, #stSidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e6ece7 !important;
+    transition: width 0.22s cubic-bezier(.4,0,.2,1), padding 0.22s ease !important;
+    position: relative !important;
+    overflow-x: hidden !important;
+  }
+
+  .em-hinge-btn {
+    position: absolute;
+    top: 16px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid #e2e9e4;
+    background: #f8faf8;
+    color: #3d5448;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    padding: 0;
+    transition: all 0.15s ease;
+  }
+  .em-hinge-btn:hover {
+    background: #eaf3ed;
+    border-color: #b9d2c2;
+    color: #1f4f3b;
+  }
+  .em-hinge-btn svg { width: 16px; height: 16px; display: block; transition: transform 0.22s ease; }
+
+  /* Collapsed Sidebar State ("บานพับหุบเมนู") */
+  body.em-sb-collapsed aside.sidebar,
+  body.em-sb-collapsed #ptSidebar,
+  body.em-sb-collapsed #stSidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  body.em-sb-collapsed .em-hinge-btn {
+    right: 20px;
+  }
+  body.em-sb-collapsed .em-hinge-btn svg {
+    transform: rotate(180deg);
+  }
+  body.em-sb-collapsed #ptSidebar .brand-sub,
+  body.em-sb-collapsed #ptSidebar .brand-title,
+  body.em-sb-collapsed #ptSidebar .brand-text,
+  body.em-sb-collapsed #ptSidebar .sidebar-foot,
+  body.em-sb-collapsed #ptSidebar .nav-label,
+  body.em-sb-collapsed #stSidebar .brand-sub,
+  body.em-sb-collapsed #stSidebar .brand-title,
+  body.em-sb-collapsed #stSidebar .brand-text,
+  body.em-sb-collapsed #stSidebar .sidebar-foot,
+  body.em-sb-collapsed #stSidebar .nav-label {
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.em-sb-collapsed #ptSidebar .nav-item,
+  body.em-sb-collapsed #stSidebar .nav-item {
+    justify-content: center !important;
+    padding: 11px 0 !important;
+    font-size: 0 !important;
+    gap: 0 !important;
+  }
+  body.em-sb-collapsed #ptSidebar .nav-item::before,
+  body.em-sb-collapsed #stSidebar .nav-item::before {
+    width: 9px !important;
+    height: 9px !important;
+    margin: 0 !important;
+  }
+
+  /* 5. Main Area — Soft Tinted Surface so White Cards Clearly Float Separately */
+  .main, .main-area {
+    background: #f2f5f2 !important;
+    padding: 20px 24px 32px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 6. Distinct Floating White Topbar Strip */
+  .em-topbar {
+    background: #ffffff;
+    border: 1px solid #e6ece7;
+    border-radius: 18px;
+    padding: 11px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 6px 18px -12px rgba(26, 42, 35, 0.12);
+    flex-wrap: wrap;
+  }
+  .em-tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .em-tb-title { font-size: 16px; font-weight: 700; color: #1a2a23; letter-spacing: -0.01em; }
+  .em-tb-sub { font-size: 11.5px; color: #718179; font-weight: 500; }
+  .em-tb-pill {
+    background: #f3f6f4; border: 1px solid #e5ebe6; color: #54665d;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .em-dot-live {
+    width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  }
+
+  /* 7. Separated Floating White Cards Everywhere */
+  .card, .panel, .chart-card, .em-kpi-card, .kpi, .kpi-card, .stat-card,
+  .risk-config-bar, .filter-row, .login-card, .auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 28px -16px rgba(26, 42, 35, 0.16), 0 2px 6px rgba(26, 42, 35, 0.03) !important;
+  }
+
+  .filter-row {
+    padding: 14px 16px !important;
+    margin-bottom: 16px !important;
+    gap: 12px !important;
+  }
+
+  /* Emedley Hero Card */
+  .em-hero {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    background: linear-gradient(108deg, #c7a570 0%, #9fa67b 38%, #548466 74%, #2b6448 100%) !important;
+    border-radius: 22px !important;
+    padding: 20px 26px !important;
+    color: #ffffff !important;
+    min-height: 112px !important;
+    max-height: 146px !important;
+    overflow: hidden !important;
+    margin-bottom: 0 !important;
+    box-shadow: 0 14px 30px -14px rgba(43, 100, 72, 0.45) !important;
+  }
+  .em-hero-title { font-size: 19px !important; font-weight: 700 !important; letter-spacing: -0.015em !important; }
+  .em-hero-sub { font-size: 12.8px !important; opacity: 0.92 !important; }
+  .em-hero-art { width: 150px !important; height: 82px !important; flex-shrink: 0 !important; }
+
+  /* 4 Separated KPI Cards */
+  .em-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    margin-bottom: 16px !important;
+  }
+  .em-kpi-card { padding: 18px 20px !important; }
+  .em-kpi-card .kpi-value { font-size: 27px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }
+
+  /* 2-Col Bento Charts Row */
+  .charts-grid {
+    display: grid !important;
+    grid-template-columns: 1.5fr 1fr !important;
+    gap: 16px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Active Warm Peach Nav Pill */
+  #ptSidebar .nav-item.active, #stSidebar .nav-item.active,
+  .sidebar .nav-item.active, .nav-item.active {
+    background: #fff2e6 !important;
+    color: #d97736 !important;
+    border: 1px solid #f7d9bd !important;
+    border-radius: 13px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Buttons Rounded Apple/Emedley */
+  .btn, button { border-radius: 12px; }
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger) {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #fff !important;
+    box-shadow: 0 6px 16px -6px rgba(45, 106, 79, 0.5) !important;
+  }
+  .rev-chip.active, .pt-seg-btn.active {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #fff !important;
+  }
+
+  /* Separate Quiz Builder & Register Cards */
+  .quiz-card, .q-card, .builder-card, .register-card, .reg-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 26px -14px rgba(26, 42, 35, 0.14) !important;
+  }
+
+  /* Mobile Tidy (<= 768px) */
+  @media (max-width: 768px) {
+    .app, .app-shell, .layout, .portal-shell, .shell {
+      border-radius: 0 !important; margin: 0 !important; width: 100% !important;
+      border: none !important; box-shadow: none !important;
+    }
+    .main, .main-area { padding: 12px !important; gap: 12px !important; }
+    .em-hinge-btn { display: none !important; }
+    .em-topbar { border-radius: 14px; padding: 10px 13px; }
+    .em-hero { padding: 16px !important; max-height: none !important; border-radius: 16px !important; }
+    .em-hero-art { display: none !important; }
+    .em-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .charts-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+    .filter-row { padding: 12px !important; border-radius: 16px !important; }
+    body.em-sb-collapsed aside.sidebar,
+    body.em-sb-collapsed #ptSidebar,
+    body.em-sb-collapsed #stSidebar {
+      width: auto !important; min-width: 0 !important;
+    }
+  }
+</style>
+<style id="em-thonburi-polish">
+  /* 1. iPhone Thonburi Font First (with clean Apple + IBM Plex Sans Thai fallback) */
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a, td, th, li, label {
+    font-family: "Thonburi", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Sukhumvit Set", "LINE Seed Sans TH", "Noto Sans Thai", system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 2. Prevent hinge button from ever overlapping sidebar brand text */
+  #ptSidebar .brand, #stSidebar .brand, #ptSidebar .sidebar-head, #stSidebar .sidebar-head {
+    padding-right: 44px !important;
+  }
+  .em-hinge-btn {
+    top: 14px !important;
+    right: 12px !important;
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  /* 3. Tighter Laptop Spacing so 4 Emedley KPI Cards sit ABOVE THE FOLD */
+  .main, .main-area {
+    padding: 14px 20px 24px !important;
+    gap: 12px !important;
+  }
+  .em-topbar {
+    padding: 9px 16px !important;
+    border-radius: 16px !important;
+  }
+  .em-tb-title { font-size: 15px !important; }
+  .em-hero {
+    padding: 14px 22px !important;
+    min-height: 86px !important;
+    max-height: 112px !important;
+    border-radius: 18px !important;
+  }
+  .em-hero-title { font-size: 17px !important; line-height: 1.25 !important; }
+  .em-hero-sub { font-size: 12px !important; margin-top: 2px !important; }
+  .em-hero-eyebrow { font-size: 10.5px !important; margin-bottom: 3px !important; }
+  .em-hero-art { width: 128px !important; height: 68px !important; }
+
+  #ownerGlobalFilterBar {
+    margin-bottom: 10px !important;
+  }
+  #ownerGlobalFilterBar .panel-body {
+    padding: 10px 14px !important;
+  }
+  .page-head {
+    margin-bottom: 10px !important;
+  }
+  .filter-row {
+    padding: 10px 14px !important;
+    margin-bottom: 12px !important;
+  }
+  .em-kpi-grid {
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  .em-kpi-card {
+    padding: 14px 16px !important;
+  }
+  .em-kpi-card .kpi-value {
+    font-size: 24px !important;
+  }
+
+  /* Ensure student portal cards match teacher Emedley clean white card look */
+  .st-card, .course-card, .assign-card, .assignment-card, .task-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 22px -14px rgba(26, 42, 35, 0.14) !important;
+  }
+
+  @media (max-width: 768px) {
+    .main, .main-area { padding: 12px !important; gap: 10px !important; }
+    .em-hero { padding: 14px 16px !important; max-height: none !important; min-height: auto !important; }
+  }
+</style>
+<style id="em-shell-frame-fix">
+
+  .page-wrap {
+    background: #f5f7f4 !important;
+    border-radius: 26px !important;
+    margin: 14px auto !important;
+    max-width: 1420px !important;
+    width: calc(100% - 28px) !important;
+    min-height: calc(100vh - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 26px 64px -26px rgba(26, 42, 35, 0.22) !important;
+    overflow: hidden !important;
+    padding: 20px !important;
+  }
+  @media (max-width: 760px) {
+    .page-wrap {
+      width: calc(100% - 14px) !important;
+      margin: 7px auto !important;
+      border-radius: 18px !important;
+      padding: 12px !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+          </span>
+          <span class="brand-name">Classroom Hub</span>
+        </a>
+
+        <div>
+          <div class="nav-group-label">เมนูหลัก</div>
+          <nav class="nav-list" aria-label="เมนูหลัก">
+            <a class="nav-item active" href="index.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span>หน้าแรก</span>
+            </a>
+            <a class="nav-item" href="register.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              <span>ลงทะเบียน</span>
+            </a>
+            <a class="nav-item" href="portal.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>ครูผู้สอน</span>
+            </a>
+            <a class="nav-item" href="student.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              <span>นักเรียน</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="status-row">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">กำลังตรวจสอบระบบ...</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="hero">
+          <div class="eyebrow">ระบบติดตามงานสำหรับครูผู้สอนและนักเรียน</div>
+          <h1 class="headline">จัดการงาน คะแนน เช็กชื่อ และเกณฑ์รายวิชาได้ในที่เดียว</h1>
+          <p class="subtitle">
+            ระบบช่วยติดตามการส่งงานจาก Google Classroom แจ้งเตือนนักเรียนผ่าน LINE
+            และสรุปภาพรวมรายห้องให้ครูผู้สอนดูและปรับข้อมูลได้ทันทีโดยไม่ต้องเปิดหลายหน้า
+          </p>
+
+          <div class="btn-row">
+            <a class="btn btn-primary" href="portal.html">เข้าสู่ระบบครูผู้สอน</a>
+            <a class="btn btn-outline" href="student.html">เข้าสู่ระบบนักเรียน</a>
+            <a class="btn btn-outline" href="register.html">ลงทะเบียนนักเรียน / ครู</a>
+            <a class="btn btn-line" href="https://line.me/R/ti/p/@458wmxma" target="_blank" rel="noopener">เพิ่มเพื่อน LINE OA</a>
+          </div>
+        </section>
+
+        <section class="steps-section" aria-label="วิธีการลงทะเบียน">
+          <h2 class="section-title">วิธีการลงทะเบียน</h2>
+
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-card-head">
+                <h3 class="step-card-title">สำหรับครูผู้สอน</h3>
+                <span class="role-pill pill-teacher">ครูผู้สอน</span>
+              </div>
+              <ol class="step-list">
+                <li>
+                  <span class="step-num">1</span>
+                  <span>กด <strong>เพิ่มเพื่อน LINE OA</strong> เพื่อรับการแจ้งเตือนและใช้งานผ่านแชต</span>
+                </li>
+                <li>
+                  <span class="step-num">2</span>
+                  <span>กด <strong>ลงทะเบียนนักเรียน / ครู</strong> เลือกบทบาทครูผู้สอน แล้วกรอกข้อมูลให้ครบ</span>
+                </li>
+                <li>
+                  <span class="step-num">3</span>
+                  <span>กด <strong>เข้าสู่ระบบครูผู้สอน</strong> เพื่อตรวจงาน ให้คะแนน และเช็กชื่อ</span>
+                </li>
+              </ol>
+            </div>
+
+            <div class="step-card">
+              <div class="step-card-head">
+                <h3 class="step-card-title">สำหรับนักเรียน</h3>
+                <span class="role-pill pill-student">นักเรียน</span>
+              </div>
+              <ol class="step-list">
+                <li>
+                  <span class="step-num">1</span>
+                  <span>กด <strong>เพิ่มเพื่อน LINE OA</strong> เพื่อรับแจ้งเตือนงานค้างและคะแนน</span>
+                </li>
+                <li>
+                  <span class="step-num">2</span>
+                  <span>กด <strong>ลงทะเบียนนักเรียน / ครู</strong> แล้วเชื่อมบัญชี LINE กับอีเมลเรียน</span>
+                </li>
+                <li>
+                  <span class="step-num">3</span>
+                  <span>กด <strong>เข้าสู่ระบบนักเรียน</strong> หรือพิมพ์ <code>เช็กงาน</code> / <code>ดูคะแนน</code> ใน LINE</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <div class="mobile-status">
+          <div class="status-row">
+            <span class="status-dot" id="statusDotMobile"></span>
+            <span id="statusTextMobile">กำลังตรวจสอบระบบ...</span>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const HEALTH_URL = 'https://classroom-d1-api.chattriya14.workers.dev/health';
+      function setStatus(state, text) {
+        ['statusDot', 'statusDotMobile'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.remove('online', 'offline');
+          if (state) el.classList.add(state);
+        });
+        ['statusText', 'statusTextMobile'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        });
+      }
+
+      fetch(HEALTH_URL, { method: 'GET' })
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('bad status'))))
+        .then((data) => {
+          if (data && data.ok) {
+            setStatus('online', 'ระบบพร้อมใช้งาน');
+          } else {
+            setStatus('offline', 'ไม่สามารถเชื่อมต่อระบบ');
+          }
+        })
+        .catch(() => {
+          setStatus('offline', 'ไม่สามารถเชื่อมต่อระบบ');
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ลงทะเบียนใช้งานระบบ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef4ef;
+      --surface: #FFFFFF;
+      --surface-muted: #e4ede6;
+      --border: #d5e2d8;
+      --border-strong: #b9cbbd;
+      --text: #1f3a2e;
+      --text-secondary: #3a5045;
+      --text-muted: #566b60;
+      --primary: #2f6b55;
+      --primary-hover: #245543;
+      --primary-soft: #eaf2ec;
+      --success: #15803D;
+      --success-soft: #F0FDF4;
+      --success-border: #BBF7D0;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'IBM Plex Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 16px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 24px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .header-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .uid-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      border-radius: 6px;
+    }
+
+    .body {
+      padding: 22px 24px 24px;
+    }
+
+    .hidden { display: none !important; }
+
+    .alert {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+    }
+    .alert.show { display: block; }
+    .alert.ok {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+    .alert.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+    .alert.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .role-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .role-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+    }
+    .role-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .role-icon {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius);
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+    .role-btn:hover .role-icon {
+      background: #d8e7dd;
+      color: var(--primary);
+    }
+
+    .role-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .role-sub {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .role-chevron {
+      margin-left: auto;
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 0;
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .back-btn:hover { color: var(--text); }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+    input::placeholder { color: #788f83; }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 10px;
+    }
+
+    .hint {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .school-picker-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .school-picker-row select,
+    .school-picker-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-inline {
+      height: 42px;
+      padding: 0 12px;
+      flex: 0 0 auto;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid #bdd4c5;
+      border-radius: var(--radius);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-inline:hover { background: #d8e7dd; }
+
+    .new-school-box {
+      margin-top: 8px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .new-school-box .field:last-child { margin-bottom: 0; }
+
+    .btn {
+      width: 100%;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+      padding: 0 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-soft {
+      color: var(--text-secondary);
+      background: var(--surface);
+      border-color: var(--border-strong);
+      font-weight: 500;
+    }
+    .btn-soft:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .step-card {
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .step-card.highlight {
+      background: var(--primary-soft);
+      border-color: #bdd4c5;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--text);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .step-card.highlight .step-num { background: var(--primary); }
+    .step-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pin-display, .email-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pin-digits {
+      flex: 1;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border: 1px solid #bdd4c5;
+      border-radius: var(--radius);
+      font-family: 'Inter', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--primary);
+      text-align: center;
+    }
+    .email-pill {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .chip-btn {
+      height: 38px;
+      padding: 0 12px;
+      flex: 0 0 auto;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: var(--surface-muted); }
+
+    .status-note {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .status-note.ok { color: var(--success); }
+    .status-note.warn { color: var(--warn); }
+
+    .done-center {
+      text-align: center;
+      padding: 12px 4px 4px;
+    }
+    .done-circle {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+    .done-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .done-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .line-connect-box {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .line-connect-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .btn-line {
+      width: 100%;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 14px;
+      background: #06C755;
+      color: #FFFFFF;
+      border: 1px solid #06C755;
+      border-radius: var(--radius);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-line:hover { background: #05B04B; border-color: #05B04B; }
+    .line-connected-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .line-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--success-border);
+      background: #FFFFFF;
+      flex: 0 0 36px;
+    }
+    .line-connected-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .line-connected-sub {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 500;
+    }
+    .line-relink {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+    .line-relink:hover { color: var(--text); }
+
+    .combo-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .combo-input {
+      width: 100%;
+      padding-right: 34px;
+    }
+    .combo-toggle {
+      position: absolute;
+      right: 2px;
+      top: 2px;
+      width: 34px;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+    .combo-toggle:hover { color: var(--text); }
+    .combo-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      max-height: 210px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      z-index: 40;
+      padding: 4px;
+    }
+    .combo-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      cursor: pointer;
+      display: block;
+    }
+    .combo-item:hover, .combo-item.selected {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .combo-empty {
+      padding: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .combo-add-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      margin-top: 2px;
+      border: none;
+      border-top: 1px solid var(--border);
+      background: #eef4ef;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      display: block;
+    }
+    .combo-add-item:hover { background: var(--primary-soft); }
+
+    .consent-box {
+      margin: 6px 0 14px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .consent-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .consent-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+      margin: 2px 0 0;
+      padding: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .terms-link {
+      color: var(--primary);
+      text-decoration: underline;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .terms-link:hover { color: var(--primary-hover); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: var(--surface-muted); color: var(--text); }
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .modal-body h3 {
+      margin: 12px 0 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .modal-body h3:first-child { margin-top: 0; }
+    .modal-body p { margin: 0 0 6px; }
+    .modal-body ul { margin: 0 0 6px; padding-left: 18px; }
+    .modal-body li { margin-bottom: 3px; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .modal-foot .btn { width: auto; height: 38px; margin-top: 0; padding: 0 18px; }
+  </style>
+  <script src="./api.js"></script>
+  <script>
+    (function hydrateRegisterParams() {
+      const p = new URLSearchParams(window.location.search);
+      window.addEventListener('DOMContentLoaded', () => {
+        const setVal = (id, key) => {
+          const el = document.getElementById(id);
+          if (el && !el.value && p.get(key)) el.value = p.get(key);
+        };
+        setVal('lineUserId', 'uid');
+        setVal('lineDisplayName', 'name');
+        setVal('initialRole', 'role');
+      });
+    })();
+  </script>
+
+<style id="emedley-sage-theme">
+  :root {
+    --bg: #eff3ee !important;
+    --surface: #ffffff !important;
+    --surface-soft: #f6f8f5 !important;
+    --surface-muted: #e8efe9 !important;
+    --border: #e3e8e2 !important;
+    --border-hover: #c5d3c8 !important;
+    --border-strong: #c8d4ca !important;
+    --text: #1c2b24 !important;
+    --ink: #1c2b24 !important;
+    --text-secondary: #4a5e54 !important;
+    --text-muted: #708078 !important;
+    --primary: #2d6a4f !important;
+    --primary-hover: #23553f !important;
+    --primary-soft: #eaf4ee !important;
+    --primary-border: #bfd8c8 !important;
+    --accent-warm: #d97736 !important;
+    --accent-warm-soft: #fff2e6 !important;
+    --accent-warm-border: #f7d9bd !important;
+    --success: #256f4d !important;
+    --success-soft: #e6f5ed !important;
+    --success-border: #b6dec9 !important;
+    --warn: #c46a24 !important;
+    --warn-soft: #fff3e6 !important;
+    --warn-border: #f5d3b2 !important;
+    --danger: #b93838 !important;
+    --danger-soft: #fef0f0 !important;
+    --danger-border: #f2c9c9 !important;
+  }
+
+  /* Emedley Signature Soft Beige-to-Sage Outer Backdrop */
+  html, body {
+    background: linear-gradient(155deg, #f3ece0 0%, #eff2eb 44%, #c4d8cb 100%) !important;
+    background-attachment: fixed !important;
+    color: #1c2b24 !important;
+    overflow-x: hidden !important;
+    margin: 0;
+  }
+
+  /* Floating Rounded White App Frame (Desktop) */
+  .app, .app-shell, .layout, .portal-shell, .shell {
+    background: #fcfdfc !important;
+    border-radius: 24px !important;
+    margin: 14px auto !important;
+    max-width: 1400px !important;
+    width: calc(100% - 28px) !important;
+    min-height: calc(100vh - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 24px 60px -24px rgba(28, 43, 36, 0.16) !important;
+    overflow: hidden !important;
+  }
+
+  .main, .main-area {
+    background: #f9fbf9 !important;
+    padding: 20px 24px 28px !important;
+  }
+
+  /* Emedley Left White Sidebar */
+  aside.sidebar, #ptSidebar, #stSidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #ecefe9 !important;
+    box-shadow: none !important;
+  }
+
+  #ptSidebar .nav-item, #stSidebar .nav-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    color: #4b5e54 !important;
+    border: 1px solid transparent !important;
+    transition: all .15s ease !important;
+  }
+  #ptSidebar .nav-item::before, #stSidebar .nav-item::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #cdd8d0;
+    flex-shrink: 0;
+  }
+  #ptSidebar .nav-item:hover:not(.active), #stSidebar .nav-item:hover:not(.active) {
+    background: #f4f7f4 !important;
+    color: #1c2b24 !important;
+  }
+  #ptSidebar .nav-item.active, #stSidebar .nav-item.active,
+  .sidebar .nav-item.active, .nav-item.active {
+    background: #fff2e6 !important;
+    color: #d97736 !important;
+    border: 1px solid #f7d9bd !important;
+    font-weight: 700 !important;
+  }
+  #ptSidebar .nav-item.active::before, #stSidebar .nav-item.active::before {
+    background: #d97736 !important;
+    width: 8px; height: 8px;
+    box-shadow: 0 0 0 4px rgba(217, 119, 54, 0.14);
+  }
+
+  /* Emedley Warm-Tan -> Deep-Sage Hero Banner */
+  .em-hero {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    background: linear-gradient(106deg, #c7a570 0%, #9fa67b 38%, #548466 74%, #2b6448 100%) !important;
+    border-radius: 20px !important;
+    padding: 20px 26px !important;
+    margin-bottom: 18px !important;
+    color: #ffffff !important;
+    min-height: 118px !important;
+    max-height: 148px !important;
+    overflow: hidden !important;
+    box-shadow: 0 12px 26px -14px rgba(43, 100, 72, 0.42) !important;
+  }
+  .em-hero-text { min-width: 0 !important; flex: 1 !important; }
+  .em-hero-eyebrow {
+    font-size: 11px !important; font-weight: 700 !important;
+    color: rgba(255,255,255,0.92) !important;
+    margin-bottom: 5px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  .em-hero-title {
+    margin: 0 !important; font-size: 19px !important; font-weight: 700 !important;
+    line-height: 1.32 !important; color: #ffffff !important;
+  }
+  .em-hero-cta {
+    display: inline-flex !important; align-items: center !important; gap: 6px !important;
+    margin-top: 10px !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    color: #1c2b24 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border: none !important;
+    text-decoration: none !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08) !important;
+  }
+  .em-hero-sub {
+    margin: 4px 0 0 !important; font-size: 12.5px !important; color: rgba(255,255,255,0.88) !important;
+  }
+  .em-hero-art {
+    width: 152px !important; height: 84px !important;
+    max-width: 152px !important; max-height: 84px !important;
+    flex-shrink: 0 !important; display: block !important;
+  }
+
+  /* Emedley White Cards with Soft Rounded Corners */
+  .card, .panel, .kpi, .kpi-card, .stat-card, .login-card, .auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e8ece7 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 4px 16px -8px rgba(28, 43, 36, 0.06) !important;
+  }
+  .panel-head {
+    background: #fbfcfb !important;
+    border-bottom: 1px solid #ecefe9 !important;
+    border-radius: 18px 18px 0 0 !important;
+  }
+
+  /* 4 KPI Cards — Signature Emedley Colored Accent Top/Left */
+  .kpi, .kpi-card {
+    position: relative !important;
+    padding: 16px 18px !important;
+  }
+  .kpi::after, .kpi-card::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 14px !important; right: 14px !important;
+    width: 10px !important; height: 10px !important;
+    border-radius: 50% !important;
+    background: #f59e5a !important;
+  }
+  .kpi:nth-child(2)::after, .kpi-card:nth-child(2)::after { background: #3b8d69 !important; }
+  .kpi:nth-child(3)::after, .kpi-card:nth-child(3)::after { background: #1e2a24 !important; }
+  .kpi:nth-child(4)::after, .kpi-card:nth-child(4)::after { background: #22c55e !important; }
+  .kpi-value {
+    color: #1c2b24 !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+  }
+  .kpi-label {
+    color: #6f8077 !important;
+    font-weight: 600 !important;
+  }
+
+  /* Index.html .hero — Soft Clean Light Sage Card (Crisp readable dark text) */
+  .hero {
+    background: linear-gradient(122deg, #f3ece0 0%, #eff4ee 55%, #dfece3 100%) !important;
+    border: 1px solid #dbe6dc !important;
+    border-radius: 20px !important;
+    padding: 28px 28px 24px !important;
+    color: #1c2b24 !important;
+    box-shadow: none !important;
+  }
+  .hero *, .hero h1, .hero h2, .hero p { color: #1c2b24 !important; }
+  .hero .btn-primary, .hero a.btn-primary {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #ffffff !important;
+  }
+  .hero .btn-line, .hero a.btn-line, .hero a[href*="line.me"] {
+    background: #06c755 !important; border-color: #06c755 !important; color: #ffffff !important;
+  }
+  .hero .btn-outline, .hero a.btn-outline {
+    background: #ffffff !important; border-color: #cbd8ce !important; color: #1c2b24 !important;
+  }
+
+  /* Buttons & Active Filter Pills */
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger) {
+    background: #2d6a4f !important;
+    border-color: #2d6a4f !important;
+    color: #ffffff !important;
+    border-radius: 12px !important;
+  }
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger):hover {
+    background: #23553f !important;
+    border-color: #23553f !important;
+  }
+  .btn-outline {
+    background: #ffffff !important;
+    border-color: #d2ddd4 !important;
+    color: #2a4236 !important;
+    border-radius: 12px !important;
+  }
+  .rev-chip.active, .pt-seg-btn.active {
+    background: #2d6a4f !important;
+    border-color: #2d6a4f !important;
+    color: #ffffff !important;
+  }
+  .rev-chip { border-radius: 999px !important; }
+
+  /* Pill Inputs */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    border-color: #d4dfd6 !important;
+    border-radius: 12px !important;
+    background-color: #fafcfa !important;
+    color: #1c2b24 !important;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #2d6a4f !important;
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.14) !important;
+    outline: none !important;
+  }
+
+  th {
+    background: #f5f8f5 !important;
+    color: #4a5e54 !important;
+    border-bottom: 1px solid #e3e8e2 !important;
+  }
+  td { border-bottom: 1px solid #eef2ee !important; }
+
+  /* Mobile Tidy Layout (<= 768px) */
+  .pt-mobile-topbar, .mobile-topbar {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border-bottom: 1px solid #e3e8e2 !important;
+  }
+  @media (max-width: 768px) {
+    .app, .app-shell, .layout, .portal-shell, .shell {
+      border-radius: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .main, .main-area { padding: 12px 12px 24px !important; }
+    .em-hero { padding: 16px !important; min-height: auto !important; max-height: none !important; border-radius: 16px !important; }
+    .em-hero-title { font-size: 16px !important; }
+    .em-hero-art { display: none !important; }
+    .hero { padding: 18px 16px !important; }
+    .kpi, .kpi-card { padding: 13px 14px !important; }
+    .btn { min-height: 40px; }
+    .tabs, .tab-bar, .nav-tabs, .chip-row {
+      overflow-x: auto !important; flex-wrap: nowrap !important;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .table-wrap, .table-responsive, .table-container {
+      overflow-x: auto !important; -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>
+
+<link id="em-font-link" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" />
+<link id="em-line-seed-font" href="https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css" rel="stylesheet" />
+<style id="emedley-master-apple">
+  /* 1. iPhone Native Thai Font + Clean Fallback for Windows/Android */
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a, td, th, li, label {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Sukhumvit Set", "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 2. Signature Emedley Outer Soft Gradient Canvas */
+  html, body {
+    background: linear-gradient(155deg, #f3ece0 0%, #eff2eb 42%, #bfd6c7 100%) !important;
+    background-attachment: fixed !important;
+    color: #1a2a23 !important;
+    overflow-x: hidden !important;
+  }
+
+  /* 3. Floating Rounded White Shell */
+  .app, .app-shell, .layout, .portal-shell, .shell {
+    background: #f5f7f4 !important;
+    border-radius: 26px !important;
+    margin: 14px auto !important;
+    max-width: 1420px !important;
+    width: calc(100% - 28px) !important;
+    min-height: calc(100vh - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 26px 64px -26px rgba(26, 42, 35, 0.22) !important;
+    overflow: hidden !important;
+  }
+
+  /* 4. Separate Crisp White Sidebar + Real Collapsible Hinge Toggle */
+  aside.sidebar, #ptSidebar, #stSidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e6ece7 !important;
+    transition: width 0.22s cubic-bezier(.4,0,.2,1), padding 0.22s ease !important;
+    position: relative !important;
+    overflow-x: hidden !important;
+  }
+
+  .em-hinge-btn {
+    position: absolute;
+    top: 16px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid #e2e9e4;
+    background: #f8faf8;
+    color: #3d5448;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 20;
+    padding: 0;
+    transition: all 0.15s ease;
+  }
+  .em-hinge-btn:hover {
+    background: #eaf3ed;
+    border-color: #b9d2c2;
+    color: #1f4f3b;
+  }
+  .em-hinge-btn svg { width: 16px; height: 16px; display: block; transition: transform 0.22s ease; }
+
+  /* Collapsed Sidebar State ("บานพับหุบเมนู") */
+  body.em-sb-collapsed aside.sidebar,
+  body.em-sb-collapsed #ptSidebar,
+  body.em-sb-collapsed #stSidebar {
+    width: 72px !important;
+    min-width: 72px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  body.em-sb-collapsed .em-hinge-btn {
+    right: 20px;
+  }
+  body.em-sb-collapsed .em-hinge-btn svg {
+    transform: rotate(180deg);
+  }
+  body.em-sb-collapsed #ptSidebar .brand-sub,
+  body.em-sb-collapsed #ptSidebar .brand-title,
+  body.em-sb-collapsed #ptSidebar .brand-text,
+  body.em-sb-collapsed #ptSidebar .sidebar-foot,
+  body.em-sb-collapsed #ptSidebar .nav-label,
+  body.em-sb-collapsed #stSidebar .brand-sub,
+  body.em-sb-collapsed #stSidebar .brand-title,
+  body.em-sb-collapsed #stSidebar .brand-text,
+  body.em-sb-collapsed #stSidebar .sidebar-foot,
+  body.em-sb-collapsed #stSidebar .nav-label {
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.em-sb-collapsed #ptSidebar .nav-item,
+  body.em-sb-collapsed #stSidebar .nav-item {
+    justify-content: center !important;
+    padding: 11px 0 !important;
+    font-size: 0 !important;
+    gap: 0 !important;
+  }
+  body.em-sb-collapsed #ptSidebar .nav-item::before,
+  body.em-sb-collapsed #stSidebar .nav-item::before {
+    width: 9px !important;
+    height: 9px !important;
+    margin: 0 !important;
+  }
+
+  /* 5. Main Area — Soft Tinted Surface so White Cards Clearly Float Separately */
+  .main, .main-area {
+    background: #f2f5f2 !important;
+    padding: 20px 24px 32px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* 6. Distinct Floating White Topbar Strip */
+  .em-topbar {
+    background: #ffffff;
+    border: 1px solid #e6ece7;
+    border-radius: 18px;
+    padding: 11px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 6px 18px -12px rgba(26, 42, 35, 0.12);
+    flex-wrap: wrap;
+  }
+  .em-tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .em-tb-title { font-size: 16px; font-weight: 700; color: #1a2a23; letter-spacing: -0.01em; }
+  .em-tb-sub { font-size: 11.5px; color: #718179; font-weight: 500; }
+  .em-tb-pill {
+    background: #f3f6f4; border: 1px solid #e5ebe6; color: #54665d;
+    border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  }
+  .em-dot-live {
+    width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+  }
+
+  /* 7. Separated Floating White Cards Everywhere */
+  .card, .panel, .chart-card, .em-kpi-card, .kpi, .kpi-card, .stat-card,
+  .risk-config-bar, .filter-row, .login-card, .auth-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 28px -16px rgba(26, 42, 35, 0.16), 0 2px 6px rgba(26, 42, 35, 0.03) !important;
+  }
+
+  .filter-row {
+    padding: 14px 16px !important;
+    margin-bottom: 16px !important;
+    gap: 12px !important;
+  }
+
+  /* Emedley Hero Card */
+  .em-hero {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+    background: linear-gradient(108deg, #c7a570 0%, #9fa67b 38%, #548466 74%, #2b6448 100%) !important;
+    border-radius: 22px !important;
+    padding: 20px 26px !important;
+    color: #ffffff !important;
+    min-height: 112px !important;
+    max-height: 146px !important;
+    overflow: hidden !important;
+    margin-bottom: 0 !important;
+    box-shadow: 0 14px 30px -14px rgba(43, 100, 72, 0.45) !important;
+  }
+  .em-hero-title { font-size: 19px !important; font-weight: 700 !important; letter-spacing: -0.015em !important; }
+  .em-hero-sub { font-size: 12.8px !important; opacity: 0.92 !important; }
+  .em-hero-art { width: 150px !important; height: 82px !important; flex-shrink: 0 !important; }
+
+  /* 4 Separated KPI Cards */
+  .em-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    margin-bottom: 16px !important;
+  }
+  .em-kpi-card { padding: 18px 20px !important; }
+  .em-kpi-card .kpi-value { font-size: 27px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }
+
+  /* 2-Col Bento Charts Row */
+  .charts-grid {
+    display: grid !important;
+    grid-template-columns: 1.5fr 1fr !important;
+    gap: 16px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Active Warm Peach Nav Pill */
+  #ptSidebar .nav-item.active, #stSidebar .nav-item.active,
+  .sidebar .nav-item.active, .nav-item.active {
+    background: #fff2e6 !important;
+    color: #d97736 !important;
+    border: 1px solid #f7d9bd !important;
+    border-radius: 13px !important;
+    font-weight: 600 !important;
+  }
+
+  /* Buttons Rounded Apple/Emedley */
+  .btn, button { border-radius: 12px; }
+  .btn-primary:not(.btn-line):not(.btn-line-login):not(.btn-danger) {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #fff !important;
+    box-shadow: 0 6px 16px -6px rgba(45, 106, 79, 0.5) !important;
+  }
+  .rev-chip.active, .pt-seg-btn.active {
+    background: #2d6a4f !important; border-color: #2d6a4f !important; color: #fff !important;
+  }
+
+  /* Separate Quiz Builder & Register Cards */
+  .quiz-card, .q-card, .builder-card, .register-card, .reg-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 26px -14px rgba(26, 42, 35, 0.14) !important;
+  }
+
+  /* Mobile Tidy (<= 768px) */
+  @media (max-width: 768px) {
+    .app, .app-shell, .layout, .portal-shell, .shell {
+      border-radius: 0 !important; margin: 0 !important; width: 100% !important;
+      border: none !important; box-shadow: none !important;
+    }
+    .main, .main-area { padding: 12px !important; gap: 12px !important; }
+    .em-hinge-btn { display: none !important; }
+    .em-topbar { border-radius: 14px; padding: 10px 13px; }
+    .em-hero { padding: 16px !important; max-height: none !important; border-radius: 16px !important; }
+    .em-hero-art { display: none !important; }
+    .em-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+    .charts-grid { grid-template-columns: 1fr !important; gap: 12px !important; }
+    .filter-row { padding: 12px !important; border-radius: 16px !important; }
+    body.em-sb-collapsed aside.sidebar,
+    body.em-sb-collapsed #ptSidebar,
+    body.em-sb-collapsed #stSidebar {
+      width: auto !important; min-width: 0 !important;
+    }
+  }
+</style>
+<style id="em-thonburi-polish">
+  /* 1. iPhone Thonburi Font First (with clean Apple + IBM Plex Sans Thai fallback) */
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, span, div, a, td, th, li, label {
+    font-family: "Thonburi", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Sukhumvit Set", "LINE Seed Sans TH", "Noto Sans Thai", system-ui, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 2. Prevent hinge button from ever overlapping sidebar brand text */
+  #ptSidebar .brand, #stSidebar .brand, #ptSidebar .sidebar-head, #stSidebar .sidebar-head {
+    padding-right: 44px !important;
+  }
+  .em-hinge-btn {
+    top: 14px !important;
+    right: 12px !important;
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  /* 3. Tighter Laptop Spacing so 4 Emedley KPI Cards sit ABOVE THE FOLD */
+  .main, .main-area {
+    padding: 14px 20px 24px !important;
+    gap: 12px !important;
+  }
+  .em-topbar {
+    padding: 9px 16px !important;
+    border-radius: 16px !important;
+  }
+  .em-tb-title { font-size: 15px !important; }
+  .em-hero {
+    padding: 14px 22px !important;
+    min-height: 86px !important;
+    max-height: 112px !important;
+    border-radius: 18px !important;
+  }
+  .em-hero-title { font-size: 17px !important; line-height: 1.25 !important; }
+  .em-hero-sub { font-size: 12px !important; margin-top: 2px !important; }
+  .em-hero-eyebrow { font-size: 10.5px !important; margin-bottom: 3px !important; }
+  .em-hero-art { width: 128px !important; height: 68px !important; }
+
+  #ownerGlobalFilterBar {
+    margin-bottom: 10px !important;
+  }
+  #ownerGlobalFilterBar .panel-body {
+    padding: 10px 14px !important;
+  }
+  .page-head {
+    margin-bottom: 10px !important;
+  }
+  .filter-row {
+    padding: 10px 14px !important;
+    margin-bottom: 12px !important;
+  }
+  .em-kpi-grid {
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+  }
+  .em-kpi-card {
+    padding: 14px 16px !important;
+  }
+  .em-kpi-card .kpi-value {
+    font-size: 24px !important;
+  }
+
+  /* Ensure student portal cards match teacher Emedley clean white card look */
+  .st-card, .course-card, .assign-card, .assignment-card, .task-card {
+    background: #ffffff !important;
+    border: 1px solid #e6ece7 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 22px -14px rgba(26, 42, 35, 0.14) !important;
+  }
+
+  @media (max-width: 768px) {
+    .main, .main-area { padding: 12px !important; gap: 10px !important; }
+    .em-hero { padding: 14px 16px !important; max-height: none !important; min-height: auto !important; }
+  }
+</style>
+<style id="em-shell-frame-fix">
+
+  body > .wrap {
+    background: #f5f7f4 !important;
+    border-radius: 26px !important;
+    margin: 14px auto !important;
+    max-width: 960px !important;
+    width: calc(100% - 28px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    box-shadow: 0 26px 64px -26px rgba(26, 42, 35, 0.22) !important;
+    overflow: hidden !important;
+    padding: 24px !important;
+  }
+  @media (max-width: 760px) {
+    body > .wrap {
+      width: calc(100% - 14px) !important;
+      margin: 7px auto !important;
+      border-radius: 18px !important;
+      padding: 14px !important;
+    }
+  }
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <h1 id="heroTitle" class="header-title">ลงทะเบียนใช้งานระบบ</h1>
+        <p id="heroSub" class="header-sub">เลือกบทบาทของคุณเพื่อเชื่อมต่อกับ LINE และ Google Classroom</p>
+        <div id="uidBadge" class="uid-pill hidden">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          <span id="uidBadgeText">ยืนยันการเชื่อมบัญชี LINE แล้ว</span>
+        </div>
+      </div>
+
+      <div class="body">
+        <div id="alertBox" class="alert"></div>
+
+        <!-- View 0: Already Registered -->
+        <div id="viewAlreadyRegistered" class="hidden">
+          <div class="step-card" style="background:var(--warn-soft); border-color:var(--warn-border);">
+            <div style="font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px;">
+              คุณได้ลงทะเบียนไปแล้ว
+            </div>
+            <div style="font-size:13.5px; color:var(--text-secondary); line-height:1.55;">
+              ไม่สามารถทำการลงทะเบียนซ้ำด้วยบัญชี LINE นี้ได้อีก
+            </div>
+            <div id="alreadyRegInfo" style="margin-top:12px; padding:10px 12px; background:#FFFFFF; border:1px solid var(--border); border-radius:var(--radius); font-size:13px; line-height:1.55; color:var(--text);"></div>
+          </div>
+
+          <button id="askUnregisterBtn" class="btn btn-soft" type="button" style="color:var(--danger); border-color:var(--danger-border);">
+            ต้องการยกเลิกการลงทะเบียน?
+          </button>
+
+          <div id="unregisterConfirmBox" class="hidden" style="margin-top:12px; padding:12px; background:var(--danger-soft); border:1px solid var(--danger-border); border-radius:var(--radius);">
+            <div style="font-size:13px; color:var(--danger); font-weight:600; margin-bottom:8px;">
+              ยืนยันการยกเลิกการลงทะเบียน?
+            </div>
+            <div style="font-size:12.5px; color:var(--text-secondary); margin-bottom:10px; line-height:1.45;">
+              ระบบจะยกเลิกการเชื่อมบัญชี LINE นี้ เพื่อให้คุณลงทะเบียนใหม่ได้ (ประวัติคะแนนและงานเดิมยังเก็บไว้)
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="confirmUnregisterBtn" class="btn" type="button" style="background:var(--danger); border-color:var(--danger); margin-top:0;">ยืนยันยกเลิก</button>
+              <button id="cancelUnregisterBtn" class="btn btn-soft" type="button" style="margin-top:0;">ไม่ยกเลิก</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 1: Role Picker -->
+        <div id="viewRole">
+          <div class="role-list">
+            <button id="pickStudentBtn" class="role-btn" type="button">
+              <div class="role-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+              </div>
+              <div>
+                <div class="role-title">นักเรียน</div>
+                <div class="role-sub">เลือกโรงเรียน ห้อง และเลขที่ เพื่อเช็กงานค้างและคะแนน</div>
+              </div>
+              <span class="role-chevron">&#8250;</span>
+            </button>
+
+            <button id="pickTeacherBtn" class="role-btn" type="button">
+              <div class="role-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M7 20h10"></path><path d="M12 16v4"></path></svg>
+              </div>
+              <div>
+                <div class="role-title">ครูผู้สอน</div>
+                <div class="role-sub">รับ PIN ส่วนตัวและเชื่อมห้อง Google Classroom</div>
+              </div>
+              <span class="role-chevron">&#8250;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- View 2A: Student Form -->
+        <div id="viewStudent" class="hidden">
+          <button class="back-btn" type="button" data-back="role">&#8592; เปลี่ยนบทบาท</button>
+          <form id="regForm">
+            <div class="line-connect-box" data-line-box="student">
+              <div class="line-unlinked">
+                <div class="line-connect-title">เชื่อมต่อบัญชี LINE เพื่อรับแจ้งเตือนและยืนยันตัวตน</div>
+                <a class="btn-line line-login-link" data-role="student" target="_top" href="#">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
+                    <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                  </svg>
+                  <span>เชื่อมต่อกับบัญชี LINE</span>
+                </a>
+                <div class="hint line-hint">กดปุ่มเพื่อเปิดหน้าอนุญาตของ LINE และยืนยันการเชื่อมบัญชีด้วยตัวเอง</div>
+              </div>
+              <div class="line-linked hidden">
+                <div class="line-connected-row">
+                  <img class="line-avatar hidden" src="" alt="LINE Profile">
+                  <div>
+                    <div class="line-connected-name">-</div>
+                    <div class="line-connected-sub">ยืนยันการเชื่อมบัญชี LINE แล้ว</div>
+                  </div>
+                  <a class="line-relink line-login-link" data-role="student" target="_top" href="#">เปลี่ยนบัญชี</a>
+                </div>
+              </div>
+            </div>
+            <div id="studentSchoolWrap" class="field">
+              <label for="studentSchoolSearch">โรงเรียน</label>
+              <div class="combo-wrap" id="studentSchoolComboWrap">
+                <input id="studentSchoolSearch" class="combo-input" type="text" autocomplete="off" placeholder="กำลังโหลดรายชื่อโรงเรียน...">
+                <button id="studentSchoolComboToggle" class="combo-toggle" type="button" aria-label="เปิดรายชื่อโรงเรียน">&#9662;</button>
+                <div id="studentSchoolComboMenu" class="combo-menu hidden"></div>
+              </div>
+              <div id="studentSchoolHint" class="hint">แสดงเฉพาะโรงเรียนที่มีครูผู้สอนลงทะเบียนในระบบแล้ว (แตะเลือกหรือพิมพ์ค้นหาได้)</div>
+            </div>
+
+            <div class="row2">
+              <div class="field">
+                <label for="classroomSelect">ชั้น / ห้อง</label>
+                <select id="classroomSelect" required>
+                  <option value="">กำลังโหลดห้องเรียน...</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="studentNo">เลขที่</label>
+                <input id="studentNo" type="number" min="1" max="99" placeholder="13" required>
+              </div>
+            </div>
+
+            <div id="customRoomWrap" class="field hidden">
+              <label for="customRoom">ระบุชั้น/ห้องเอง</label>
+              <input id="customRoom" type="text" placeholder="เช่น ม.5/1 หรือ ป.6/2">
+            </div>
+
+            <div class="field">
+              <label for="displayName">ชื่อ-นามสกุล</label>
+              <input id="displayName" type="text" placeholder="เช่น นายธนกฤต ศรีลุนช่าง" required>
+            </div>
+
+            <div class="field">
+              <label for="email">อีเมลที่ใช้ใน Google Classroom</label>
+              <input id="email" type="email" placeholder="student@school.ac.th" required>
+              <div class="hint">หากเคยลงทะเบียนแล้ว ใช้อีเมลเดิมเพื่อแก้ไขข้อมูลได้ทันที</div>
+            </div>
+
+            <div class="consent-box">
+              <label class="consent-label" for="sAcceptTerms">
+                <input id="sAcceptTerms" type="checkbox">
+                <span>ข้าพเจ้าได้อ่านและยอมรับ <button type="button" class="terms-link" data-open-terms="1">ข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว</button> รวมถึงยินยอมให้ระบบจัดเก็บข้อมูลเพื่อการติดตามงานเรียน</span>
+              </label>
+            </div>
+
+            <button id="submitBtn" class="btn" type="submit" disabled>บันทึกข้อมูลนักเรียน</button>
+          </form>
+        </div>
+
+        <!-- View 2A-Done: Student Done (Random PIN) -->
+        <div id="viewStudentDone" class="hidden">
+          <div id="studentPinCard" class="step-card highlight">
+            <div class="step-head">
+              <div class="step-num">1</div>
+              <div class="step-title">รหัส PIN นักเรียน (6 หลัก)</div>
+            </div>
+            <div class="pin-display">
+              <div id="studentPinValue" class="pin-digits">------</div>
+              <button id="copyStudentPinBtn" class="chip-btn" type="button">คัดลอก</button>
+            </div>
+            <div id="studentPinEmailNote" class="status-note"></div>
+          </div>
+
+          <div id="studentAlreadyPinCard" class="step-card highlight hidden">
+            <div class="step-head" style="margin-bottom:4px;">
+              <div class="step-num">1</div>
+              <div class="step-title">อัปเดตข้อมูลเรียบร้อยแล้ว</div>
+            </div>
+            <div class="status-note ok" style="margin-top:0;">
+              ระบบคงรหัส PIN เดิมของคุณไว้ คุณสามารถเข้าสู่ระบบได้ด้วย LINE หรืออีเมล + PIN เดิม
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <div class="step-num">2</div>
+              <div class="step-title">เข้าสู่หน้าต่างนักเรียน</div>
+            </div>
+            <a id="openStudentPortalBtn" class="btn" href="student.html" target="_top" style="text-align:center;text-decoration:none;">เข้าสู่ระบบนักเรียน</a>
+            <div class="status-note ok">ระบบจะจำการเข้าสู่ระบบให้อัตโนมัติบนอุปกรณ์นี้ เพื่อเช็กงานค้าง ส่งงาน และดูคะแนน</div>
+          </div>
+        </div>
+
+        <!-- View 2B: Teacher Form -->
+        <div id="viewTeacherForm" class="hidden">
+          <button class="back-btn" type="button" data-back="role">&#8592; เปลี่ยนบทบาท</button>
+          <form id="teacherForm">
+            <div class="line-connect-box" data-line-box="teacher">
+              <div class="line-unlinked">
+                <div class="line-connect-title">เชื่อมต่อบัญชี LINE เพื่อรับแจ้งเตือนและยืนยันตัวตน</div>
+                <a class="btn-line line-login-link" data-role="teacher" target="_top" href="#">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true">
+                    <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/>
+                  </svg>
+                  <span>เชื่อมต่อกับบัญชี LINE</span>
+                </a>
+                <div class="hint line-hint">กดปุ่มเพื่อเปิดหน้าอนุญาตของ LINE และยืนยันการเชื่อมบัญชีด้วยตัวเอง</div>
+              </div>
+              <div class="line-linked hidden">
+                <div class="line-connected-row">
+                  <img class="line-avatar hidden" src="" alt="LINE Profile">
+                  <div>
+                    <div class="line-connected-name">-</div>
+                    <div class="line-connected-sub">ยืนยันการเชื่อมบัญชี LINE แล้ว</div>
+                  </div>
+                  <a class="line-relink line-login-link" data-role="teacher" target="_top" href="#">เปลี่ยนบัญชี</a>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tName">ชื่อ-นามสกุลครูผู้สอน</label>
+              <input id="tName" type="text" placeholder="เช่น ครูสมใจ ใจดี" required>
+            </div>
+
+            <div class="field">
+              <label for="tSchoolSearch">โรงเรียน</label>
+              <div class="school-picker-row">
+                <div class="combo-wrap" id="schoolComboWrap">
+                  <input id="tSchoolSearch" class="combo-input" type="text" autocomplete="off" placeholder="แตะเลือกหรือพิมพ์ค้นหาโรงเรียน...">
+                  <button id="schoolComboToggle" class="combo-toggle" type="button" aria-label="เปิดรายชื่อโรงเรียน">&#9662;</button>
+                  <div id="schoolComboMenu" class="combo-menu hidden"></div>
+                </div>
+                <button id="toggleNewSchoolBtn" class="btn-inline" type="button">เพิ่มใหม่</button>
+              </div>
+              <div id="tSchoolPickedHint" class="hint">แตะช่องเพื่อเลือกรายชื่อ หรือพิมพ์เพื่อค้นหา</div>
+
+              <div id="newSchoolBox" class="new-school-box hidden">
+                <div class="field">
+                  <label for="newSchoolName">ชื่อโรงเรียนเต็ม</label>
+                  <input id="newSchoolName" type="text" placeholder="เช่น โรงเรียนตัวอย่างวิทยาคม">
+                </div>
+                <div class="field">
+                  <label for="newSchoolProvince">จังหวัด</label>
+                  <input id="newSchoolProvince" type="text" placeholder="เช่น ชลบุรี">
+                </div>
+                <div class="hint">ระบบจะสร้างรหัสอ้างอิงให้โดยอัตโนมัติหลังบ้าน</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tEmail">อีเมลที่ใช้ใน Google Classroom</label>
+              <input id="tEmail" type="email" placeholder="teacher@school.ac.th" required>
+              <div class="hint">ต้องเป็นอีเมลเดียวกับห้องใน Google Classroom เพื่อให้ระบบรับคำเชิญอัตโนมัติ</div>
+            </div>
+
+            <div class="consent-box">
+              <label class="consent-label" for="tAcceptTerms">
+                <input id="tAcceptTerms" type="checkbox">
+                <span>ข้าพเจ้าได้อ่านและยอมรับ <button type="button" class="terms-link" data-open-terms="1">ข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว</button> รวมถึงยินยอมให้ระบบเชื่อมข้อมูลกับ Google Classroom ตามสิทธิ์ที่ครูเชิญไว้</span>
+              </label>
+            </div>
+
+            <button id="tSubmitBtn" class="btn" type="submit" disabled>ลงทะเบียนและรับ PIN</button>
+          </form>
+        </div>
+
+        <!-- View 3: Teacher Done -->
+        <div id="viewTeacherDone" class="hidden">
+          <div id="stepPinCard" class="step-card highlight">
+            <div class="step-head">
+              <div class="step-num">1</div>
+              <div class="step-title">รหัส PIN ส่วนตัว (6 หลัก)</div>
+            </div>
+            <div id="pinRow" class="pin-display">
+              <div id="teacherPinValue" class="pin-digits">------</div>
+              <button id="copyPinBtn" class="chip-btn" type="button">คัดลอก</button>
+            </div>
+            <div id="pinEmailNote" class="status-note"></div>
+          </div>
+
+          <div id="stepAlreadyCard" class="step-card highlight hidden">
+            <div class="step-head" style="margin-bottom:4px;">
+              <div class="step-num">1</div>
+              <div class="step-title">บัญชีนี้พร้อมใช้งานอยู่แล้ว</div>
+            </div>
+            <div class="status-note" style="margin-top:0;">
+              ระบบอัปเดตข้อมูลของคุณเรียบร้อยแล้ว หากลืม PIN พิมพ์ <b>รีเซ็ต PIN</b> ในแชทส่วนตัว LINE ได้
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <div class="step-num">2</div>
+              <div class="step-title">คัดลอกอีเมลบอท</div>
+            </div>
+            <div class="email-row">
+              <div id="botEmailText" class="email-pill">กำลังโหลด...</div>
+              <button id="copyBotEmailBtn" class="chip-btn" type="button">คัดลอก</button>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-head">
+              <div class="step-num">3</div>
+              <div class="step-title">เชิญเป็นครูร่วมใน Google Classroom</div>
+            </div>
+            <a class="btn" href="https://classroom.google.com/" target="_blank" rel="noopener">เปิด Google Classroom</a>
+            <div class="status-note ok">
+              ไปที่แท็บ <b>ผู้คน (People) &rarr; ครู (Teachers) &rarr; +</b> แล้ววางอีเมลบอท ระบบจะกดรับและเชื่อมห้องให้อัตโนมัติ
+            </div>
+          </div>
+
+          <button id="teacherFinishBtn" class="btn" type="button">เสร็จสิ้น</button>
+          <button id="teacherResetBtn" class="btn btn-soft" type="button" style="margin-top:8px;">กลับหน้าแรก</button>
+        </div>
+
+        <!-- View 4: Teacher Finished -->
+        <div id="viewTeacherFinished" class="hidden done-center">
+          <div class="done-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div class="done-title">ดำเนินการเสร็จสิ้นแล้ว</div>
+          <div class="done-desc">
+            ระบบจะกดรับคำเชิญและเชื่อมห้อง Google Classroom ให้อัตโนมัติ สามารถปิดหน้านี้ได้เลยครับ
+          </div>
+          <button id="finishedBackBtn" class="btn btn-soft" type="button">กลับหน้าแรก</button>
+        </div>
+
+        <input id="lineUserId" type="hidden" value="">
+        <input id="lineDisplayName" type="hidden" value="">
+        <input id="linePictureUrl" type="hidden" value="">
+        <input id="lineLinkedFlag" type="hidden" value="">
+        <input id="lineAuthError" type="hidden" value="">
+        <input id="initialRole" type="hidden" value="">
+        <input id="lineLoginStudentUrl" type="hidden" value="https://classroom-d1-api.chattriya14.workers.dev/auth/line/login?role=student">
+        <input id="lineLoginTeacherUrl" type="hidden" value="https://classroom-d1-api.chattriya14.workers.dev/auth/line/login?role=teacher">
+      </div>
+    </div>
+    <div class="footer-note">ระบบติดตามงานเรียนและ Google Classroom</div>
+  </div>
+
+  <div id="termsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="termsModalTitle" class="modal-title">ข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว</h2>
+        <button id="closeTermsBtn" class="modal-close" type="button" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h3>1. วัตถุประสงค์ของระบบ</h3>
+        <p>ระบบนี้จัดทำขึ้นเพื่อช่วยครูและนักเรียนติดตามงานเรียน การเช็กชื่อ และคะแนนที่เชื่อมกับ Google Classroom ผ่าน LINE Official Account</p>
+
+        <h3>2. ข้อมูลที่จัดเก็บ</h3>
+        <ul>
+          <li>ข้อมูลบัญชี: ชื่อ-นามสกุล โรงเรียน ชั้น/ห้อง เลขที่ และอีเมลที่ใช้ใน Google Classroom</li>
+          <li>ข้อมูลการเชื่อมบัญชี: LINE User ID สำหรับยืนยันตัวตนและส่งแจ้งเตือน</li>
+          <li>ข้อมูลการเรียน: รายการงาน สถานะการส่ง คะแนน และบันทึกการเข้าเรียน</li>
+        </ul>
+
+        <h3>3. การเข้าถึงและความปลอดภัยของข้อมูล</h3>
+        <p>ข้อมูลจะถูกแยกตามรหัสโรงเรียน (<code>school_id</code>) และรหัสครูผู้สอน (<code>teacher_id</code>) ครูจะเห็นเฉพาะข้อมูลนักเรียนในรายวิชาที่ตนดูแล ระบบไม่นำข้อมูลไปจำหน่ายหรือเผยแพร่แก่บุคคลภายนอกที่ไม่เกี่ยวข้องกับการเรียนการสอน</p>
+
+        <h3>4. ข้อกำหนดการใช้งาน</h3>
+        <ul>
+          <li>ผู้ใช้งานต้องกรอกข้อมูลจริงของตนเอง และไม่แอบอ้างบัญชีผู้อื่น</li>
+          <li>ครูผู้สอนเป็นผู้รับผิดชอบการเชิญบัญชีระบบเข้าเป็นครูร่วมในห้อง Google Classroom ที่ตนมีสิทธิ์ดูแลเท่านั้น</li>
+          <li>ห้ามใช้ระบบเพื่อส่งข้อความรบกวน สแปม หรือวัตถุประสงค์ที่ไม่เหมาะสม</li>
+        </ul>
+
+        <h3>5. การยกเลิกและแก้ไขข้อมูล</h3>
+        <p>ผู้ใช้งานสามารถตรวจสอบสถานะหรือยกเลิกการเชื่อมบัญชี LINE ได้จากหน้าลงทะเบียนนี้ได้ทุกเมื่อ (ประวัติคะแนนและงานที่ครูบันทึกไว้อาจยังคงอยู่ในรายวิชาเพื่อการประเมินผล)</p>
+
+        <h3>6. ข้อจำกัดของบริการ</h3>
+        <p>ระบบให้บริการฟรีบนโครงสร้างพื้นฐานของ Google และ LINE โดยอาจมีการปรับปรุงหรือขัดข้องชั่วคราวตามข้อจำกัดของผู้ให้บริการภายนอก</p>
+      </div>
+      <div class="modal-foot">
+        <button id="okTermsBtn" class="btn" type="button">รับทราบ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lineUidInput = document.getElementById('lineUserId');
+    const uidBadge = document.getElementById('uidBadge');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroSub = document.getElementById('heroSub');
+    const alertBox = document.getElementById('alertBox');
+
+    const studentSchoolWrap = document.getElementById('studentSchoolWrap');
+    const studentSchoolComboWrap = document.getElementById('studentSchoolComboWrap');
+    const studentSchoolSearch = document.getElementById('studentSchoolSearch');
+    const studentSchoolComboToggle = document.getElementById('studentSchoolComboToggle');
+    const studentSchoolComboMenu = document.getElementById('studentSchoolComboMenu');
+    const studentSchoolHint = document.getElementById('studentSchoolHint');
+    let selectedStudentSchoolObj = null;
+    const sAcceptTerms = document.getElementById('sAcceptTerms');
+    const tAcceptTerms = document.getElementById('tAcceptTerms');
+    const tSubmitBtnEl = document.getElementById('tSubmitBtn');
+    const termsModal = document.getElementById('termsModal');
+    const roomSelect = document.getElementById('classroomSelect');
+    const customRoomWrap = document.getElementById('customRoomWrap');
+    const customRoomInput = document.getElementById('customRoom');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const tSchoolSearch = document.getElementById('tSchoolSearch');
+    const schoolComboWrap = document.getElementById('schoolComboWrap');
+    const schoolComboToggle = document.getElementById('schoolComboToggle');
+    const schoolComboMenu = document.getElementById('schoolComboMenu');
+    let selectedTeacherSchoolObj = null;
+    const toggleNewSchoolBtn = document.getElementById('toggleNewSchoolBtn');
+    const tSchoolPickedHint = document.getElementById('tSchoolPickedHint');
+    const newSchoolBox = document.getElementById('newSchoolBox');
+    const newSchoolName = document.getElementById('newSchoolName');
+    const newSchoolProvince = document.getElementById('newSchoolProvince');
+
+    let currentPinOnce = '';
+    let botEmailValue = '';
+    let allSchools = [];
+    let studentSchools = [];
+    let allRooms = [];
+    let roomsBySchool = {};
+    let addingNewSchool = false;
+
+    function showAlert(msg, type) {
+      alertBox.className = 'alert show ' + (type || 'ok');
+      alertBox.textContent = msg;
+    }
+
+    function clearAlert() {
+      alertBox.className = 'alert';
+      alertBox.textContent = '';
+    }
+
+    function schoolLabel(s) {
+      return s.province ? s.schoolName + ' (' + s.province + ')' : s.schoolName;
+    }
+
+    function showView(viewName) {
+      clearAlert();
+      ['viewAlreadyRegistered', 'viewRole', 'viewStudent', 'viewStudentDone', 'viewTeacherForm', 'viewTeacherDone', 'viewTeacherFinished'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (viewName === 'alreadyRegistered') {
+        document.getElementById('viewAlreadyRegistered').classList.remove('hidden');
+        heroTitle.textContent = 'บัญชีนี้ลงทะเบียนไว้แล้ว';
+        heroSub.textContent = 'ตรวจสอบข้อมูลหรือยกเลิกการลงทะเบียนด้านล่าง';
+      } else if (viewName === 'role') {
+        document.getElementById('viewRole').classList.remove('hidden');
+        heroTitle.textContent = 'ลงทะเบียนใช้งานระบบ';
+        heroSub.textContent = 'เลือกบทบาทของคุณเพื่อเชื่อมต่อกับ LINE และ Google Classroom';
+      } else if (viewName === 'student') {
+        document.getElementById('viewStudent').classList.remove('hidden');
+        heroTitle.textContent = 'ลงทะเบียนนักเรียน';
+        heroSub.textContent = 'กรอกข้อมูลให้ตรงกับ Google Classroom เพื่อดูงานค้างและคะแนน';
+      } else if (viewName === 'studentDone') {
+        document.getElementById('viewStudentDone').classList.remove('hidden');
+        heroTitle.textContent = 'ลงทะเบียนนักเรียนเรียบร้อย';
+        heroSub.textContent = 'เก็บรหัส PIN นี้ไว้ใช้คู่กับอีเมล หรือเข้าสู่ระบบด้วย LINE ได้ทันที';
+      } else if (viewName === 'teacherForm') {
+        document.getElementById('viewTeacherForm').classList.remove('hidden');
+        heroTitle.textContent = 'ลงทะเบียนครูผู้สอน';
+        heroSub.textContent = 'ระบุโรงเรียนและอีเมลเพื่อรับรหัส PIN ส่วนตัว';
+      } else if (viewName === 'teacherDone') {
+        document.getElementById('viewTeacherDone').classList.remove('hidden');
+        heroTitle.textContent = 'ลงทะเบียนเรียบร้อย';
+        heroSub.textContent = 'ทำตาม 3 ขั้นตอนด้านล่างเพื่อเชื่อมห้องเรียนของคุณ';
+      } else if (viewName === 'teacherFinished') {
+        document.getElementById('viewTeacherFinished').classList.remove('hidden');
+        heroTitle.textContent = 'พร้อมใช้งานแล้ว';
+        heroSub.textContent = 'ขอบคุณที่ลงทะเบียนใช้งานระบบ';
+      }
+    }
+
+    function copyTextSafe(text, successMsg) {
+      if (!text) {
+        showAlert('ไม่มีข้อความให้คัดลอก', 'warn');
+        return;
+      }
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) showAlert(successMsg, 'ok');
+        else showAlert('กรุณากดค้างที่ข้อความเพื่อคัดลอกด้วยตนเอง', 'warn');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showAlert(successMsg, 'ok')).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function findStudentSchoolByInput(val) {
+      const q = String(val || '').trim().toLowerCase();
+      if (!q) return null;
+      return studentSchools.find((s) => {
+        return schoolLabel(s).toLowerCase() === q || s.schoolName.toLowerCase() === q;
+      }) || null;
+    }
+
+    function openStudentSchoolCombo(filterText) {
+      const q = String(filterText || '').trim().toLowerCase();
+      const filtered = studentSchools.filter((s) => {
+        if (!q) return true;
+        return schoolLabel(s).toLowerCase().includes(q) || s.schoolName.toLowerCase().includes(q);
+      });
+      studentSchoolComboMenu.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'combo-empty';
+        empty.textContent = studentSchools.length === 0
+          ? 'ยังไม่มีโรงเรียนที่มีครูอนุมัติในระบบ'
+          : 'ไม่พบโรงเรียนที่ตรงกับคำค้น';
+        studentSchoolComboMenu.appendChild(empty);
+      } else {
+        filtered.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'combo-item' + (selectedStudentSchoolObj && selectedStudentSchoolObj.schoolId === s.schoolId ? ' selected' : '');
+          btn.textContent = schoolLabel(s);
+          btn.addEventListener('click', () => {
+            selectedStudentSchoolObj = s;
+            studentSchoolSearch.value = schoolLabel(s);
+            studentSchoolHint.textContent = 'เลือกโรงเรียน: ' + schoolLabel(s);
+            studentSchoolComboMenu.classList.add('hidden');
+            const scoped = s.schoolId && roomsBySchool[s.schoolId] && roomsBySchool[s.schoolId].length
+              ? roomsBySchool[s.schoolId]
+              : allRooms;
+            populateRooms(scoped, '');
+          });
+          studentSchoolComboMenu.appendChild(btn);
+        });
+      }
+      studentSchoolComboMenu.classList.remove('hidden');
+    }
+
+    function populateStudentSchools(list, selectedId) {
+      studentSchoolComboMenu.classList.add('hidden');
+      if (!list || list.length === 0) {
+        selectedStudentSchoolObj = null;
+        studentSchoolSearch.value = '';
+        studentSchoolSearch.required = false;
+        studentSchoolWrap.classList.add('hidden');
+        return;
+      }
+      studentSchoolWrap.classList.remove('hidden');
+      studentSchoolSearch.required = true;
+      studentSchoolSearch.placeholder = 'แตะเลือกหรือพิมพ์ค้นหาโรงเรียน...';
+      const pre = selectedId ? list.find((s) => s.schoolId === selectedId) || null : null;
+      selectedStudentSchoolObj = pre;
+      if (pre) {
+        studentSchoolSearch.value = schoolLabel(pre);
+        studentSchoolHint.textContent = 'เลือกโรงเรียน: ' + schoolLabel(pre);
+      } else {
+        studentSchoolSearch.value = '';
+        studentSchoolHint.textContent = 'มี ' + list.length + ' โรงเรียนที่เปิดใช้งาน แตะเลือกหรือพิมพ์ค้นหาได้';
+      }
+    }
+
+    function openSchoolCombo(filterText) {
+      const q = String(filterText || '').trim().toLowerCase();
+      const filtered = allSchools.filter((s) => {
+        if (!q) return true;
+        return schoolLabel(s).toLowerCase().includes(q) || s.schoolName.toLowerCase().includes(q);
+      });
+      schoolComboMenu.innerHTML = '';
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'combo-empty';
+        empty.textContent = allSchools.length === 0
+          ? 'ยังไม่มีโรงเรียนในระบบ'
+          : 'ไม่พบโรงเรียนที่ตรงกับคำค้น';
+        schoolComboMenu.appendChild(empty);
+      } else {
+        filtered.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'combo-item' + (selectedTeacherSchoolObj && selectedTeacherSchoolObj.schoolId === s.schoolId ? ' selected' : '');
+          btn.textContent = schoolLabel(s);
+          btn.addEventListener('click', () => {
+            selectedTeacherSchoolObj = s;
+            tSchoolSearch.value = schoolLabel(s);
+            tSchoolPickedHint.textContent = 'เลือกโรงเรียน: ' + schoolLabel(s);
+            schoolComboMenu.classList.add('hidden');
+          });
+          schoolComboMenu.appendChild(btn);
+        });
+      }
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'combo-add-item';
+      addBtn.textContent = '+ เพิ่มโรงเรียนใหม่';
+      addBtn.addEventListener('click', () => {
+        schoolComboMenu.classList.add('hidden');
+        if (!addingNewSchool) toggleNewSchoolBtn.click();
+        if (q) newSchoolName.value = String(filterText || '').trim();
+      });
+      schoolComboMenu.appendChild(addBtn);
+      schoolComboMenu.classList.remove('hidden');
+    }
+
+    function populateTeacherDatalist(list) {
+      // Initialized dynamically when combobox opens
+      if (list && list.length > 0) {
+        tSchoolPickedHint.textContent = 'มี ' + list.length + ' โรงเรียนในระบบ แตะเลือกหรือพิมพ์ค้นหาได้';
+      }
+    }
+
+    function findTeacherSchoolByInput(val) {
+      const q = String(val || '').trim().toLowerCase();
+      if (!q) return null;
+      return allSchools.find((s) => {
+        const lbl = schoolLabel(s).toLowerCase();
+        return lbl === q || s.schoolName.toLowerCase() === q;
+      }) || null;
+    }
+
+    function populateRooms(rooms, selectedRoom) {
+      roomSelect.innerHTML = '';
+      const def = document.createElement('option');
+      def.value = '';
+      def.textContent = 'เลือกชั้น/ห้อง';
+      roomSelect.appendChild(def);
+
+      (rooms || []).forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = r;
+        if (selectedRoom && r === selectedRoom) opt.selected = true;
+        roomSelect.appendChild(opt);
+      });
+
+      const custom = document.createElement('option');
+      custom.value = '__CUSTOM__';
+      custom.textContent = 'ระบุชั้น/ห้องอื่นเอง';
+      roomSelect.appendChild(custom);
+
+      if (selectedRoom && !(rooms || []).includes(selectedRoom)) {
+        custom.selected = true;
+        customRoomWrap.classList.remove('hidden');
+        customRoomInput.value = selectedRoom;
+        customRoomInput.required = true;
+      } else {
+        customRoomWrap.classList.add('hidden');
+        customRoomInput.required = false;
+      }
+    }
+
+    studentSchoolSearch.addEventListener('focus', () => {
+      if (studentSchools.length > 0) openStudentSchoolCombo(studentSchoolSearch.value);
+    });
+    studentSchoolSearch.addEventListener('input', () => {
+      const match = findStudentSchoolByInput(studentSchoolSearch.value);
+      const prevId = selectedStudentSchoolObj ? selectedStudentSchoolObj.schoolId : '';
+      selectedStudentSchoolObj = match;
+      openStudentSchoolCombo(studentSchoolSearch.value);
+      if (match) {
+        studentSchoolHint.textContent = 'เลือกโรงเรียน: ' + schoolLabel(match);
+        if (match.schoolId !== prevId) {
+          const scoped = roomsBySchool[match.schoolId] && roomsBySchool[match.schoolId].length
+            ? roomsBySchool[match.schoolId]
+            : allRooms;
+          populateRooms(scoped, '');
+        }
+      } else {
+        studentSchoolHint.textContent = 'แตะเลือกรายชื่อโรงเรียนจากเมนูด้านล่าง';
+      }
+    });
+    studentSchoolComboToggle.addEventListener('click', () => {
+      if (studentSchoolComboMenu.classList.contains('hidden')) openStudentSchoolCombo('');
+      else studentSchoolComboMenu.classList.add('hidden');
+    });
+
+    function syncConsentButtons() {
+      submitBtn.disabled = !sAcceptTerms.checked;
+      tSubmitBtnEl.disabled = !tAcceptTerms.checked;
+    }
+    sAcceptTerms.addEventListener('change', syncConsentButtons);
+    tAcceptTerms.addEventListener('change', syncConsentButtons);
+    syncConsentButtons();
+
+    document.querySelectorAll('[data-open-terms]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        termsModal.classList.remove('hidden');
+      });
+    });
+    function closeTermsModal() {
+      termsModal.classList.add('hidden');
+    }
+    document.getElementById('closeTermsBtn').addEventListener('click', closeTermsModal);
+    document.getElementById('okTermsBtn').addEventListener('click', closeTermsModal);
+    termsModal.addEventListener('click', (e) => {
+      if (e.target === termsModal) closeTermsModal();
+    });
+
+    roomSelect.addEventListener('change', () => {
+      if (roomSelect.value === '__CUSTOM__') {
+        customRoomWrap.classList.remove('hidden');
+        customRoomInput.required = true;
+      } else {
+        customRoomWrap.classList.add('hidden');
+        customRoomInput.required = false;
+      }
+    });
+
+    toggleNewSchoolBtn.addEventListener('click', () => {
+      addingNewSchool = !addingNewSchool;
+      schoolComboMenu.classList.add('hidden');
+      if (addingNewSchool) {
+        newSchoolBox.classList.remove('hidden');
+        toggleNewSchoolBtn.textContent = 'เลือกเดิม';
+        selectedTeacherSchoolObj = null;
+        tSchoolSearch.value = '';
+        tSchoolSearch.disabled = true;
+        schoolComboToggle.disabled = true;
+        newSchoolName.required = true;
+        newSchoolProvince.required = true;
+        tSchoolPickedHint.classList.add('hidden');
+      } else {
+        newSchoolBox.classList.add('hidden');
+        toggleNewSchoolBtn.textContent = 'เพิ่มใหม่';
+        tSchoolSearch.disabled = false;
+        schoolComboToggle.disabled = false;
+        newSchoolName.required = false;
+        newSchoolProvince.required = false;
+        tSchoolPickedHint.classList.remove('hidden');
+      }
+    });
+
+    tSchoolSearch.addEventListener('focus', () => {
+      if (!addingNewSchool) openSchoolCombo(tSchoolSearch.value);
+    });
+    tSchoolSearch.addEventListener('input', () => {
+      if (addingNewSchool) return;
+      const match = findTeacherSchoolByInput(tSchoolSearch.value);
+      selectedTeacherSchoolObj = match;
+      openSchoolCombo(tSchoolSearch.value);
+      if (match) {
+        tSchoolPickedHint.textContent = 'เลือกโรงเรียน: ' + schoolLabel(match);
+      } else {
+        tSchoolPickedHint.textContent = 'เลือกรายชื่อจากเมนู หรือกด "+ เพิ่มโรงเรียนใหม่"';
+      }
+    });
+    schoolComboToggle.addEventListener('click', () => {
+      if (addingNewSchool) return;
+      if (schoolComboMenu.classList.contains('hidden')) openSchoolCombo('');
+      else schoolComboMenu.classList.add('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (schoolComboWrap && !schoolComboWrap.contains(e.target)) {
+        schoolComboMenu.classList.add('hidden');
+      }
+      if (studentSchoolComboWrap && !studentSchoolComboWrap.contains(e.target)) {
+        studentSchoolComboMenu.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('pickStudentBtn').addEventListener('click', () => showView('student'));
+    document.getElementById('pickTeacherBtn').addEventListener('click', () => showView('teacherForm'));
+    document.querySelectorAll('[data-back="role"]').forEach((b) => {
+      b.addEventListener('click', () => showView('role'));
+    });
+    document.getElementById('teacherResetBtn').addEventListener('click', () => showView('role'));
+    document.getElementById('teacherFinishBtn').addEventListener('click', () => showView('teacherFinished'));
+    document.getElementById('finishedBackBtn').addEventListener('click', () => showView('role'));
+
+    function setupLineLoginUi() {
+      const qs = new URLSearchParams(window.location.search || '');
+      const qsUid = (qs.get('uid') || '').trim();
+      const qsName = (qs.get('name') || '').trim();
+      const qsRole = (qs.get('role') || '').trim().toLowerCase();
+      const qsErr = (qs.get('error') || '').trim();
+      if (qsUid) {
+        if (!lineUidInput.value.trim()) lineUidInput.value = qsUid;
+        document.getElementById('lineLinkedFlag').value = '1';
+      }
+      if (qsName && !document.getElementById('lineDisplayName').value.trim()) {
+        document.getElementById('lineDisplayName').value = qsName;
+      }
+      if (qsRole && !document.getElementById('initialRole').value.trim()) {
+        document.getElementById('initialRole').value = qsRole;
+      }
+      if (qsErr && !document.getElementById('lineAuthError').value.trim()) {
+        document.getElementById('lineAuthError').value = 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ (' + qsErr + ') กรุณาลองใหม่';
+      }
+      const linked = document.getElementById('lineLinkedFlag').value === '1';
+      const displayName = document.getElementById('lineDisplayName').value.trim();
+      const picUrl = document.getElementById('linePictureUrl').value.trim();
+      const authErr = document.getElementById('lineAuthError').value.trim();
+      const stuUrl = document.getElementById('lineLoginStudentUrl').value.trim();
+      const tchUrl = document.getElementById('lineLoginTeacherUrl').value.trim();
+      const initRole = document.getElementById('initialRole').value.trim().toLowerCase();
+
+      document.querySelectorAll('.line-login-link').forEach((a) => {
+        const role = a.getAttribute('data-role');
+        const target = role === 'teacher' ? tchUrl : stuUrl;
+        if (target) {
+          a.setAttribute('href', target);
+        } else {
+          a.setAttribute('href', '#');
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            showAlert('ยังไม่ได้ตั้งค่า LINE_LOGIN_CHANNEL_ID ใน Script Properties', 'warn');
+          });
+        }
+      });
+
+      if (linked) {
+        uidBadge.classList.remove('hidden');
+        document.getElementById('uidBadgeText').textContent = displayName
+          ? 'เชื่อม LINE แล้ว: ' + displayName
+          : 'ยืนยันการเชื่อมบัญชี LINE แล้ว';
+        document.querySelectorAll('.line-connect-box').forEach((box) => {
+          box.querySelector('.line-unlinked').classList.add('hidden');
+          const doneEl = box.querySelector('.line-linked');
+          doneEl.classList.remove('hidden');
+          doneEl.querySelector('.line-connected-name').textContent = displayName || 'บัญชี LINE ที่ยืนยันแล้ว';
+          const img = doneEl.querySelector('.line-avatar');
+          if (picUrl) {
+            img.src = picUrl;
+            img.classList.remove('hidden');
+          }
+        });
+      } else {
+        uidBadge.classList.add('hidden');
+      }
+
+      if (initRole === 'student') showView('student');
+      else if (initRole === 'teacher') showView('teacherForm');
+
+      if (authErr) showAlert(authErr, 'warn');
+    }
+
+    function initPage() {
+      const uid = lineUidInput.value.trim();
+      setupLineLoginUi();
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          const ex = res && res.existing;
+          const regStatus = res && res.registrationStatus;
+          window.__regStatus = regStatus || { registered: false };
+          if (regStatus && regStatus.registered) {
+            const infoEl = document.getElementById('alreadyRegInfo');
+            const lines = [
+              'บทบาท: ' + (regStatus.roleLabel || regStatus.role),
+              regStatus.name ? 'ชื่อ: ' + regStatus.name : '',
+              regStatus.detail ? regStatus.detail : '',
+              regStatus.email ? 'อีเมล: ' + regStatus.email : '',
+            ].filter(Boolean);
+            infoEl.innerHTML = lines.map((line) => '<div>' + line.replace(/</g, '&lt;') + '</div>').join('');
+            showView('alreadyRegistered');
+            return;
+          }
+          allSchools = (res && res.schools) || [];
+          studentSchools = (res && res.studentSchools) || [];
+          allRooms = (res && res.rooms) || [];
+          roomsBySchool = (res && res.roomsBySchool) || {};
+
+          populateTeacherDatalist(allSchools);
+          populateStudentSchools(studentSchools, ex ? ex.schoolId : '');
+
+          const initialRooms = ex && ex.schoolId && roomsBySchool[ex.schoolId] && roomsBySchool[ex.schoolId].length
+            ? roomsBySchool[ex.schoolId]
+            : allRooms;
+          populateRooms(initialRooms, ex ? ex.classroom : '');
+
+          if (ex) {
+            document.getElementById('displayName').value = ex.displayName || '';
+            document.getElementById('studentNo').value = ex.studentNo || '';
+            document.getElementById('email').value = ex.email || '';
+            submitBtn.textContent = 'อัปเดตข้อมูลนักเรียน';
+          }
+        })
+        .withFailureHandler((err) => {
+          populateStudentSchools([], '');
+          populateRooms([], '');
+          showAlert('โหลดข้อมูลไม่สำเร็จ: ' + (err && err.message ? err.message : err), 'err');
+        })
+        .getRegisterInitData(uid);
+    }
+
+    document.getElementById('regForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAlert();
+      if (!sAcceptTerms.checked) {
+        showAlert('กรุณาติ๊กยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัวก่อนบันทึก', 'warn');
+        return;
+      }
+      const needSchool = !studentSchoolWrap.classList.contains('hidden') && studentSchools.length > 0;
+      const selectedSchoolObj = needSchool
+        ? (selectedStudentSchoolObj || findStudentSchoolByInput(studentSchoolSearch.value))
+        : null;
+      if (needSchool && !selectedSchoolObj) {
+        showAlert('กรุณาเลือกโรงเรียนจากรายการค้นหาให้ถูกต้อง', 'warn');
+        studentSchoolSearch.focus();
+        openStudentSchoolCombo(studentSchoolSearch.value);
+        return;
+      }
+      const selectedSchoolId = selectedSchoolObj ? selectedSchoolObj.schoolId : '';
+      const selectedRoom = roomSelect.value === '__CUSTOM__' ? customRoomInput.value.trim() : roomSelect.value.trim();
+
+      const payload = {
+        schoolId: selectedSchoolId,
+        schoolName: selectedSchoolObj ? selectedSchoolObj.schoolName : '',
+        displayName: document.getElementById('displayName').value.trim(),
+        classroom: selectedRoom,
+        studentNo: document.getElementById('studentNo').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        lineUserId: lineUidInput.value.trim(),
+      };
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังบันทึก...';
+      google.script.run
+        .withSuccessHandler((res) => {
+          submitBtn.disabled = !sAcceptTerms.checked;
+          submitBtn.textContent = 'บันทึกข้อมูลนักเรียน';
+          if (res && res.ok) {
+            const stuPinCard = document.getElementById('studentPinCard');
+            const stuAlreadyCard = document.getElementById('studentAlreadyPinCard');
+            const stuPinNote = document.getElementById('studentPinEmailNote');
+            const openBtn = document.getElementById('openStudentPortalBtn');
+            if (res.portalUrl) openBtn.href = res.portalUrl;
+            if (res.pinOnce) {
+              const sPin = String(res.pinOnce);
+              document.getElementById('studentPinValue').textContent = sPin;
+              document.getElementById('copyStudentPinBtn').onclick = () => copyTextSafe(sPin, 'คัดลอกรหัส PIN นักเรียนแล้ว');
+              stuPinCard.classList.remove('hidden');
+              stuAlreadyCard.classList.add('hidden');
+              if (res.emailed) {
+                stuPinNote.className = 'status-note ok';
+                stuPinNote.textContent = 'ส่งรหัส PIN สำรองไปที่ ' + payload.email + ' เรียบร้อยแล้ว';
+              } else {
+                stuPinNote.className = 'status-note warn';
+                stuPinNote.textContent = 'โปรดคัดลอกเก็บไว้ตอนนี้ (ส่งอีเมลไม่สำเร็จ' + (res.emailError ? ': ' + res.emailError : '') + ')';
+              }
+            } else {
+              stuPinCard.classList.add('hidden');
+              stuAlreadyCard.classList.remove('hidden');
+            }
+            showView('studentDone');
+          } else {
+            showAlert((res && res.error) || 'บันทึกไม่สำเร็จ', 'err');
+          }
+        })
+        .withFailureHandler((err) => {
+          submitBtn.disabled = !sAcceptTerms.checked;
+          submitBtn.textContent = 'บันทึกข้อมูลนักเรียน';
+          showAlert('เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err), 'err');
+        })
+        .submitStudentRegistration(payload);
+    });
+
+    document.getElementById('teacherForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAlert();
+      if (!tAcceptTerms.checked) {
+        showAlert('กรุณาติ๊กยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัวก่อนลงทะเบียน', 'warn');
+        return;
+      }
+      const name = document.getElementById('tName').value.trim();
+      const email = document.getElementById('tEmail').value.trim();
+
+      let schoolId = '';
+      let schoolName = '';
+      let province = '';
+
+      if (addingNewSchool) {
+        schoolName = newSchoolName.value.trim();
+        province = newSchoolProvince.value.trim();
+        if (!schoolName || !province) {
+          showAlert('กรุณากรอกชื่อโรงเรียนเต็มและจังหวัด', 'err');
+          return;
+        }
+      } else {
+        const matched = selectedTeacherSchoolObj || findTeacherSchoolByInput(tSchoolSearch.value);
+        if (matched) {
+          schoolId = matched.schoolId;
+          schoolName = matched.schoolName;
+          province = matched.province;
+        } else if (tSchoolSearch.value.trim()) {
+          showAlert('ไม่พบโรงเรียนนี้ในรายการ กรุณากด "เพิ่มโรงเรียนใหม่" เพื่อกรอกจังหวัด', 'warn');
+          return;
+        }
+      }
+
+      const btn = document.getElementById('tSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          btn.disabled = !tAcceptTerms.checked;
+          btn.textContent = 'ลงทะเบียนและรับ PIN';
+          if (!res || !res.ok) {
+            showAlert((res && res.error) || 'ลงทะเบียนไม่สำเร็จ', 'err');
+            return;
+          }
+          botEmailValue = res.botEmail || '';
+          document.getElementById('botEmailText').textContent = botEmailValue || 'ยังไม่ได้ตั้งค่า BOT_EMAIL ใน Script Properties';
+
+          const pinCard = document.getElementById('stepPinCard');
+          const alreadyCard = document.getElementById('stepAlreadyCard');
+          const noteEl = document.getElementById('pinEmailNote');
+
+          if (res.pinOnce) {
+            currentPinOnce = String(res.pinOnce);
+            document.getElementById('teacherPinValue').textContent = currentPinOnce;
+            pinCard.classList.remove('hidden');
+            alreadyCard.classList.add('hidden');
+            if (res.alreadyApproved) {
+              noteEl.className = 'status-note ok';
+              noteEl.textContent = 'บัญชีนี้ลงทะเบียนไว้แล้ว ระบบคงรหัส PIN เดิมไว้ให้ (ไม่ได้ส่งอีเมลซ้ำ)';
+            } else if (res.emailed) {
+              noteEl.className = 'status-note ok';
+              noteEl.textContent = 'ส่งรหัส PIN สำรองไปที่ ' + email + ' เรียบร้อยแล้ว';
+            } else {
+              noteEl.className = 'status-note warn';
+              noteEl.textContent = 'โปรดคัดลอกเก็บไว้ตอนนี้ (ส่งอีเมลไม่สำเร็จ' + (res.emailError ? ': ' + res.emailError : '') + ')';
+            }
+          } else {
+            currentPinOnce = '';
+            pinCard.classList.add('hidden');
+            alreadyCard.classList.remove('hidden');
+          }
+          showView('teacherDone');
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = !tAcceptTerms.checked;
+          btn.textContent = 'ลงทะเบียนและรับ PIN';
+          showAlert('เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err), 'err');
+        })
+        .submitTeacherRegistration({
+          name,
+          email,
+          schoolId,
+          schoolName,
+          province,
+          lineUserId: lineUidInput.value.trim(),
+        });
+    });
+
+    document.getElementById('copyPinBtn').addEventListener('click', () => {
+      copyTextSafe(currentPinOnce, 'คัดลอกรหัส PIN เรียบร้อย');
+    });
+
+    document.getElementById('copyBotEmailBtn').addEventListener('click', () => {
+      if (!botEmailValue) {
+        showAlert('ยังไม่ได้ตั้งค่า BOT_EMAIL ใน Script Properties', 'warn');
+        return;
+      }
+      copyTextSafe(botEmailValue, 'คัดลอกอีเมลบอทแล้ว');
+    });
+
+
+    document.getElementById('askUnregisterBtn').addEventListener('click', () => {
+      document.getElementById('unregisterConfirmBox').classList.remove('hidden');
+    });
+    document.getElementById('cancelUnregisterBtn').addEventListener('click', () => {
+      document.getElementById('unregisterConfirmBox').classList.add('hidden');
+    });
+    document.getElementById('confirmUnregisterBtn').addEventListener('click', () => {
+      const uid = lineUidInput.value.trim();
+      const role = (window.__regStatus && window.__regStatus.role) || '';
+      const btn = document.getElementById('confirmUnregisterBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังยกเลิก...';
+      google.script.run
+        .withSuccessHandler((res) => {
+          btn.disabled = false;
+          btn.textContent = 'ยืนยันยกเลิก';
+          document.getElementById('unregisterConfirmBox').classList.add('hidden');
+          if (res && res.ok) {
+            window.__regStatus = { registered: false };
+            showView('role');
+            showAlert(res.message || 'ยกเลิกการลงทะเบียนเรียบร้อยแล้ว', 'ok');
+          } else {
+            showAlert((res && res.error) || 'ยกเลิกไม่สำเร็จ', 'err');
+          }
+        })
+        .withFailureHandler((err) => {
+          btn.disabled = false;
+          btn.textContent = 'ยืนยันยกเลิก';
+          showAlert('เกิดข้อผิดพลาด: ' + (err && err.message ? err.message : err), 'err');
+        })
+        .unregisterByLineId(uid, role);
+    });
+
+    initPage();
+  </script>
+</body>
+</html>
