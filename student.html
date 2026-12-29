@@ -1327,6 +1327,25 @@
 </style>
 <style id="em-mobile-polish-v7">
 /* === Unified Mobile Polish & Drawer Fix v7 === */
+  #stMenuBtn, #ptMenuBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8e4 !important;
+    color: #1c2b24 !important;
+    box-shadow: 0 2px 6px rgba(26, 42, 35, 0.06) !important;
+    flex: 0 0 auto !important;
+  }
+  #stMenuBtn svg, #ptMenuBtn svg {
+    width: 18px !important;
+    height: 18px !important;
+    display: block !important;
+  }
 html, body {
   max-width: 100% !important;
   overflow-x: hidden !important;
@@ -1648,7 +1667,7 @@ html, body {
   <div id="appShell" class="app-shell hidden">
     <div id="stDrawerBackdrop" class="drawer-backdrop"></div>
     <header class="mobile-topbar">
-      <button id="stMenuBtn" class="hamburger-btn" type="button" aria-label="เปิดเมนู">☰</button>
+      <button id="stMenuBtn" class="hamburger-btn" type="button" aria-label="เปิดเมนู"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M13 9l3 3-3 3"/></svg></button>
       <div style="min-width:0;">
         <div style="font-size:15px;font-weight:700;color:var(--text);line-height:1.2;">ระบบนักเรียน</div>
         <div id="mobileSchoolText" style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">กำลังโหลดข้อมูล...</div>
