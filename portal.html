@@ -2655,6 +2655,179 @@ aside.sidebar, #ptSidebar, #stSidebar {
   }
 }
 </style>
+<style id="em-bento-widgets-v16">
+/* === v16 Live Canvas Bento Widgets + Zero Box-in-Box === */
+#emBentoWidget {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 11px;
+  margin: 0 0 14px 0;
+}
+.em-bw-profile {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 16px 14px;
+  box-shadow: 0 10px 26px -16px rgba(55, 65, 51, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 158px;
+}
+.em-bw-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: #e6ebe4;
+  color: #374133;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.em-bw-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #374133;
+  line-height: 1.25;
+}
+.em-bw-meta {
+  font-size: 11.5px;
+  color: #7d8377;
+  margin-top: 3px;
+  line-height: 1.38;
+}
+.em-bw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.em-bw-mini {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 13px 14px;
+  box-shadow: 0 10px 24px -16px rgba(55, 65, 51, 0.14);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease;
+}
+.em-bw-mini:active { transform: scale(0.97); }
+.em-bw-mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #7d8377;
+  font-weight: 500;
+}
+.em-bw-mini-val {
+  font-size: 23px;
+  font-weight: 700;
+  color: #374133;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.em-bw-mini-val span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #7d8377;
+}
+.em-bw-mini-val.ok { color: #3a7c5a; }
+.em-bw-mini-val.warn { color: #c47a2b; }
+
+/* Student: remove redundant double white-box around sage filter tray & hide 4 duplicated info inputs (already inside Bento widget!) */
+#studentGlobalFilterBar {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 0 12px 0 !important;
+}
+#studentGlobalFilterBar .filter-bar {
+  display: block !important;
+  background: #e6ebe4 !important;
+  border-radius: 20px !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+}
+#studentGlobalFilterBar .filter-bar > .field:nth-child(-n+4) {
+  display: none !important;
+}
+#studentGlobalFilterBar .filter-bar > .field:last-child {
+  display: block !important;
+  margin: 0 !important;
+}
+/* Hide old redundant 3-box KPI strip when Bento widget is shown on mobile/tablet */
+@media (max-width: 1024px) {
+  body.em-bento-active .kpi-grid,
+  body.em-bento-active .kpi-row,
+  body.em-bento-active .summary-grid {
+    display: none !important;
+  }
+}
+
+/* Portal: remove ugly white outer box around the #E6EBE4 sage filter tray */
+.pt-filter-card, .filter-card, #ptFilterCard {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 14px !important;
+}
+
+/* Clean breathing space above bottom dock */
+@media (max-width: 1024px) {
+  .main, .main-area, main.content, .page-wrap {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+}
+</style>
+<style id="em-portal-bento-v17">
+/* === v17 Teacher Portal Canvas Bento Overview Widget === */
+#emPortalBentoWidget {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 11px;
+  margin: 0 0 12px 0;
+}
+#ownerGlobalFilterBar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 14px 0 !important;
+}
+.em-pbw-stats4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  background: #e6ebe4;
+  border-radius: 18px;
+  padding: 10px 6px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.em-pbw-snum {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #374133;
+  font-variant-numeric: tabular-nums;
+}
+.em-pbw-slbl {
+  font-size: 10.5px;
+  color: #677263;
+  margin-top: 1px;
+}
+</style>
 </head>
 <body>
   <!-- Login View (Email + PIN once) -->
@@ -8322,6 +8495,86 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireDock);
   else wireDock();
+})();
+</script>
+<script id="em-portal-bento-js-v17">
+(function() {
+  function initPortalBento() {
+    var filterBar = document.getElementById('ownerGlobalFilterBar');
+    if (!filterBar || document.getElementById('emPortalBentoWidget')) return;
+
+    var w = document.createElement('div');
+    w.id = 'emPortalBentoWidget';
+    w.innerHTML =
+      '<div class="em-bw-profile">' +
+        '<div class="em-bw-avatar">คร</div>' +
+        '<div>' +
+          '<div class="em-bw-name">ครูผู้สอน</div>' +
+          '<div class="em-bw-meta" id="emPbwMeta">ภาพรวมทุกห้องเรียน</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="em-bw-stack">' +
+        '<button type="button" class="em-bw-mini" id="emPbwAssignBtn">' +
+          '<div class="em-bw-mini-top"><span>งานที่เปิดอยู่</span><span>›</span></div>' +
+          '<div class="em-bw-mini-val" id="emPbwAssign">0 <span>งาน</span></div>' +
+        '</button>' +
+        '<button type="button" class="em-bw-mini" id="emPbwMissingBtn">' +
+          '<div class="em-bw-mini-top"><span>ค้างส่งรวม</span><span>›</span></div>' +
+          '<div class="em-bw-mini-val warn" id="emPbwMissing">0 <span>รายการ</span></div>' +
+        '</button>' +
+      '</div>';
+
+    var s4 = document.createElement('div');
+    s4.className = 'em-pbw-stats4';
+    s4.innerHTML =
+      '<div><div class="em-pbw-snum" id="emPbwStudents">0</div><div class="em-pbw-slbl">นักเรียน</div></div>' +
+      '<div><div class="em-pbw-snum" id="emPbwAssignSm">0</div><div class="em-pbw-slbl">งานเปิด</div></div>' +
+      '<div><div class="em-pbw-snum" id="emPbwRate">0%</div><div class="em-pbw-slbl">ส่งแล้ว</div></div>' +
+      '<div><div class="em-pbw-snum" id="emPbwMissSm">0</div><div class="em-pbw-slbl">ค้างส่ง</div></div>';
+
+    filterBar.parentNode.insertBefore(w, filterBar);
+    filterBar.parentNode.insertBefore(s4, filterBar);
+
+    function textOf(id, fb) {
+      var el = document.getElementById(id);
+      return el ? String(el.textContent || '').trim() || fb : fb;
+    }
+    function sync() {
+      var students = textOf('kpiStudents', '0');
+      var assigns = textOf('kpiAssignments', '0');
+      var rate = textOf('kpiRate', '0%');
+      var miss = textOf('kpiMissing', '0');
+
+      document.getElementById('emPbwAssign').innerHTML = assigns + ' <span>งาน</span>';
+      var missEl = document.getElementById('emPbwMissing');
+      missEl.innerHTML = miss + ' <span>รายการ</span>';
+      var mNum = parseInt(miss, 10) || 0;
+      missEl.className = 'em-bw-mini-val ' + (mNum > 0 ? 'warn' : 'ok');
+
+      document.getElementById('emPbwStudents').textContent = students;
+      document.getElementById('emPbwAssignSm').textContent = assigns;
+      document.getElementById('emPbwRate').textContent = rate;
+      document.getElementById('emPbwMissSm').textContent = miss;
+
+      var roomSel = document.getElementById('dashRoomSelect');
+      var roomTxt = roomSel && roomSel.value ? ('ห้อง ' + roomSel.value) : 'ทุกห้องเรียน';
+      document.getElementById('emPbwMeta').textContent = roomTxt + ' • ส่งงาน ' + rate;
+    }
+
+    document.getElementById('emPbwAssignBtn').addEventListener('click', function() {
+      var nav = document.getElementById('navDashboard');
+      if (nav) nav.click();
+    });
+    document.getElementById('emPbwMissingBtn').addEventListener('click', function() {
+      var nav = document.querySelectorAll('#ptSidebar .nav-item')[2];
+      if (nav) nav.click();
+    });
+
+    sync();
+    setInterval(sync, 700);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPortalBento);
+  else initPortalBento();
 })();
 </script>
 </body>

@@ -2240,6 +2240,142 @@ aside.sidebar, #ptSidebar, #stSidebar {
   }
 }
 </style>
+<style id="em-bento-widgets-v16">
+/* === v16 Live Canvas Bento Widgets + Zero Box-in-Box === */
+#emBentoWidget {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 11px;
+  margin: 0 0 14px 0;
+}
+.em-bw-profile {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 16px 14px;
+  box-shadow: 0 10px 26px -16px rgba(55, 65, 51, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 158px;
+}
+.em-bw-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: #e6ebe4;
+  color: #374133;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.em-bw-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #374133;
+  line-height: 1.25;
+}
+.em-bw-meta {
+  font-size: 11.5px;
+  color: #7d8377;
+  margin-top: 3px;
+  line-height: 1.38;
+}
+.em-bw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.em-bw-mini {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 13px 14px;
+  box-shadow: 0 10px 24px -16px rgba(55, 65, 51, 0.14);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease;
+}
+.em-bw-mini:active { transform: scale(0.97); }
+.em-bw-mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #7d8377;
+  font-weight: 500;
+}
+.em-bw-mini-val {
+  font-size: 23px;
+  font-weight: 700;
+  color: #374133;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.em-bw-mini-val span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #7d8377;
+}
+.em-bw-mini-val.ok { color: #3a7c5a; }
+.em-bw-mini-val.warn { color: #c47a2b; }
+
+/* Student: remove redundant double white-box around sage filter tray & hide 4 duplicated info inputs (already inside Bento widget!) */
+#studentGlobalFilterBar {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 0 12px 0 !important;
+}
+#studentGlobalFilterBar .filter-bar {
+  display: block !important;
+  background: #e6ebe4 !important;
+  border-radius: 20px !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+}
+#studentGlobalFilterBar .filter-bar > .field:nth-child(-n+4) {
+  display: none !important;
+}
+#studentGlobalFilterBar .filter-bar > .field:last-child {
+  display: block !important;
+  margin: 0 !important;
+}
+/* Hide old redundant 3-box KPI strip when Bento widget is shown on mobile/tablet */
+@media (max-width: 1024px) {
+  body.em-bento-active .kpi-grid,
+  body.em-bento-active .kpi-row,
+  body.em-bento-active .summary-grid {
+    display: none !important;
+  }
+}
+
+/* Portal: remove ugly white outer box around the #E6EBE4 sage filter tray */
+.pt-filter-card, .filter-card, #ptFilterCard {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 14px !important;
+}
+
+/* Clean breathing space above bottom dock */
+@media (max-width: 1024px) {
+  .main, .main-area, main.content, .page-wrap {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+}
+</style>
 </head>
 <body>
   <input id="appBaseUrl" type="hidden" value="">
@@ -4043,6 +4179,87 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireDock);
   else wireDock();
+})();
+</script>
+<script id="em-bento-widgets-js-v16">
+(function() {
+  function initBento() {
+    var filterWrap = document.getElementById('studentGlobalFilterBar');
+    if (!filterWrap || document.getElementById('emBentoWidget')) return;
+
+    var w = document.createElement('div');
+    w.id = 'emBentoWidget';
+    w.innerHTML =
+      '<div class="em-bw-profile">' +
+        '<div class="em-bw-avatar" id="emBwAvatar">นร</div>' +
+        '<div>' +
+          '<div class="em-bw-name" id="emBwName">นักเรียน</div>' +
+          '<div class="em-bw-meta" id="emBwMeta">กำลังโหลดข้อมูล...</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="em-bw-stack">' +
+        '<button type="button" class="em-bw-mini" id="emBwGradedBtn">' +
+          '<div class="em-bw-mini-top"><span>ตรวจแล้ว</span><span>›</span></div>' +
+          '<div class="em-bw-mini-val" id="emBwGraded">0 <span>งาน</span></div>' +
+        '</button>' +
+        '<button type="button" class="em-bw-mini" id="emBwPendingBtn">' +
+          '<div class="em-bw-mini-top"><span>ค้างส่ง</span><span>›</span></div>' +
+          '<div class="em-bw-mini-val ok" id="emBwPending">0 <span>งาน</span></div>' +
+        '</button>' +
+      '</div>';
+
+    filterWrap.parentNode.insertBefore(w, filterWrap);
+    document.body.classList.add('em-bento-active');
+
+    function initials(name) {
+      var s = String(name || '').replace(/^(เด็กชาย|เด็กหญิง|นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)\s*/g, '').trim();
+      var chars = s.replace(/[^ก-ฮA-Za-z]/g, '');
+      return (chars.slice(0, 2) || 'นร').toUpperCase();
+    }
+    function valOf(id) {
+      var el = document.getElementById(id);
+      if (!el) return '';
+      return String(el.value !== undefined ? el.value : el.textContent || '').trim();
+    }
+    function syncBento() {
+      var name = valOf('stBarName') || 'นักเรียน';
+      var room = valOf('stBarRoom');
+      var no = valOf('stBarNo');
+      var school = valOf('stBarSchool');
+      var graded = valOf('kpiGraded') || '0';
+      var pending = valOf('kpiPending') || '0';
+
+      document.getElementById('emBwAvatar').textContent = initials(name);
+      document.getElementById('emBwName').textContent = name;
+      var line1 = [room, no ? ('เลขที่ ' + no) : ''].filter(Boolean).join(' • ');
+      var meta = [line1, school].filter(Boolean).join('\n');
+      var metaEl = document.getElementById('emBwMeta');
+      metaEl.innerHTML = '';
+      meta.split('\n').forEach(function(ln, idx) {
+        if (idx > 0) metaEl.appendChild(document.createElement('br'));
+        metaEl.appendChild(document.createTextNode(ln));
+      });
+      document.getElementById('emBwGraded').innerHTML = graded + ' <span>งาน</span>';
+      var pendEl = document.getElementById('emBwPending');
+      pendEl.innerHTML = pending + ' <span>งาน</span>';
+      var pNum = parseInt(pending, 10) || 0;
+      pendEl.className = 'em-bw-mini-val ' + (pNum > 0 ? 'warn' : 'ok');
+    }
+
+    document.getElementById('emBwGradedBtn').addEventListener('click', function() {
+      var chips = document.querySelectorAll('.chip-row .chip, .chip-row button');
+      chips.forEach(function(c) { if ((c.textContent || '').indexOf('ตรวจแล้ว') !== -1) c.click(); });
+    });
+    document.getElementById('emBwPendingBtn').addEventListener('click', function() {
+      var chips = document.querySelectorAll('.chip-row .chip, .chip-row button');
+      chips.forEach(function(c) { if ((c.textContent || '').indexOf('ยังไม่ส่ง') !== -1) c.click(); });
+    });
+
+    syncBento();
+    setInterval(syncBento, 700);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBento);
+  else initBento();
 })();
 </script>
 </body>
