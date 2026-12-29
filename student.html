@@ -1632,17 +1632,23 @@ html, body {
   }
 }
 </style>
-<style id="em-floating-dock-v11">
-/* Remove bulky Classroom Hub gradient hero banner on both teacher & student */
-.em-hero, .em-hero-banner { display: none !important; }
+<style id="em-floating-dock-v12">
+/* Hide ALL bulky banners & top status strip across desktop, tablet, and mobile */
+.em-hero, .em-hero-banner, .em-topbar {
+  display: none !important;
+}
 
-/* Floating Pill Bottom Dock (Mobile & Tablet <= 1024px) — Real Classroom Hub Palette */
+/* Floating Pill Bottom Dock (Mobile & Tablet <= 1024px) — Real Classroom Hub Colors */
 #emFloatingDock {
   display: none;
 }
 @media (max-width: 1024px) {
+  .mobile-topbar, .pt-mobile-topbar {
+    display: none !important;
+  }
   .main, .main-area, main.content, .page-wrap {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+    padding-top: 14px !important;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
   }
   #emFloatingDock {
     display: inline-flex !important;
@@ -1653,15 +1659,15 @@ html, body {
     left: 50%;
     transform: translateX(-50%);
     bottom: max(14px, env(safe-area-inset-bottom));
-    z-index: 180;
+    z-index: 210;
     padding: 6px 7px;
     border-radius: 999px;
-    background: rgba(30, 63, 51, 0.94); /* Classroom Hub deep forest green */
+    background: rgba(30, 63, 51, 0.96);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 14px 36px -8px rgba(18, 38, 30, 0.42), 0 4px 12px rgba(0, 0, 0, 0.12);
-    max-width: calc(100vw - 20px);
+    box-shadow: 0 14px 36px -8px rgba(18, 38, 30, 0.45), 0 4px 12px rgba(0, 0, 0, 0.14);
+    max-width: calc(100vw - 16px);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1670,7 +1676,7 @@ html, body {
     appearance: none;
     border: none;
     background: transparent;
-    color: rgba(255, 255, 255, 0.80);
+    color: rgba(255, 255, 255, 0.82);
     font-family: 'IBM Plex Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 12.5px;
     font-weight: 500;
@@ -1696,13 +1702,13 @@ html, body {
     transform: scale(0.96);
   }
   #emFloatingDock .em-dock-btn.active {
-    background: #d97736; /* Classroom Hub signature warm orange */
+    background: #d97736;
     color: #ffffff;
     font-weight: 600;
-    box-shadow: 0 4px 12px rgba(217, 119, 54, 0.36);
+    box-shadow: 0 4px 12px rgba(217, 119, 54, 0.38);
   }
 }
-@media (max-width: 390px) {
+@media (max-width: 400px) {
   #emFloatingDock .em-dock-btn {
     padding: 9px 10px;
     font-size: 11.5px;
@@ -1711,6 +1717,141 @@ html, body {
   #emFloatingDock .em-dock-btn svg {
     width: 15px;
     height: 15px;
+  }
+}
+</style>
+<style id="em-glass-banner-v13">
+/* Modern Liquid-Glass ("สีลูกแก้ว") App Banner */
+.em-glass-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 20px 22px;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background:
+    radial-gradient(120% 140% at 8% 12%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 48%),
+    radial-gradient(90% 120% at 88% 18%, rgba(255, 214, 170, 0.78) 0%, rgba(255, 214, 170, 0) 56%),
+    radial-gradient(85% 120% at 72% 96%, rgba(164, 224, 255, 0.65) 0%, rgba(164, 224, 255, 0) 58%),
+    linear-gradient(128deg, #d7f3e6 0%, #9cd8c2 38%, #77c2aa 68%, #bfe4d8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 14px 32px -14px rgba(24, 72, 54, 0.28),
+    0 4px 12px -4px rgba(24, 72, 54, 0.12);
+  color: #133227;
+}
+.em-glass-banner::before {
+  content: '';
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: -32px;
+  top: -54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.75), rgba(255, 216, 176, 0.28) 55%, transparent 75%);
+  pointer-events: none;
+}
+.em-glass-banner::after {
+  content: '';
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  left: -28px;
+  bottom: -62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 40%, rgba(255,255,255,0.58), rgba(146, 219, 255, 0.22) 60%, transparent 78%);
+  pointer-events: none;
+}
+.em-glass-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.em-glass-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1b4a39;
+  letter-spacing: 0.01em;
+  margin-bottom: 8px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.em-glass-eyebrow .em-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+.em-glass-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #102b21;
+  letter-spacing: -0.01em;
+}
+.em-glass-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #214e3d;
+  font-weight: 400;
+}
+.em-glass-badge {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, rgba(255,255,255,0.78), rgba(255,255,255,0.34));
+  border: 1px solid rgba(255,255,255,0.88);
+  box-shadow: 0 8px 20px -8px rgba(18, 60, 44, 0.25), inset 0 1px 0 rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #174b38;
+}
+.em-glass-badge svg {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 640px) {
+  .em-glass-banner {
+    padding: 16px 16px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .em-glass-title {
+    font-size: 17px;
+  }
+  .em-glass-sub {
+    font-size: 12px;
+  }
+  .em-glass-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .em-glass-badge svg {
+    width: 22px;
+    height: 22px;
   }
 }
 </style>
@@ -1795,7 +1936,17 @@ html, body {
       </div>
       <!-- EM_TOPBAR_END -->
       <!-- EMEDLEY_HERO_START -->
-      <div class="em-hero">
+      <div class="em-glass-banner" id="emGlassBanner">
+  <div class="em-glass-copy">
+    <div class="em-glass-eyebrow"><span class="em-dot"></span>พื้นที่นักเรียน</div>
+    <h2 class="em-glass-title">งาน คะแนน และกำหนดส่งของฉัน</h2>
+    <p class="em-glass-sub">ส่งงานออนไลน์ ดูผลสอบ และติดตามความคืบหน้าแบบเรียลไทม์</p>
+  </div>
+  <div class="em-glass-badge" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+  </div>
+</div>
+<div class="em-hero">
         <div class="em-hero-text">
           <div class="em-hero-eyebrow">Classroom Hub · พื้นที่นักเรียน</div>
           <h2 class="em-hero-title">ติดตามงาน คะแนน และกำหนดส่งของฉัน</h2>
@@ -3475,53 +3626,49 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
   }
 })();
 </script>
-<script id="em-floating-dock-js-v11">
+<nav id="emFloatingDock" aria-label="เมนูลัด">
+  <button type="button" class="em-dock-btn active" data-nav-idx="0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span>งานของฉัน</span></button>
+  <button type="button" class="em-dock-btn" data-nav-idx="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg><span>มาเรียน</span></button>
+  <button type="button" class="em-dock-btn" data-nav-idx="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg><span>คะแนน</span></button>
+  <button type="button" class="em-dock-btn" data-nav-idx="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>โปรไฟล์</span></button>
+</nav>
+<script id="em-floating-dock-js-v12">
 (function() {
-  var items = [
-    { idx: 0, label: 'งานของฉัน', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>' },
-    { idx: 1, label: 'มาเรียน', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>' },
-    { idx: 2, label: 'คะแนน', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>' },
-    { idx: 3, label: 'โปรไฟล์', icon: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>' }
-  ];
-  function initDock() {
-    if (document.getElementById('emFloatingDock')) return;
-    var dock = document.createElement('nav');
-    dock.id = 'emFloatingDock';
-    dock.setAttribute('aria-label', 'เมนูลัด');
-    var navs = document.querySelectorAll('#stSidebar .nav-item');
-    items.forEach(function(it) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'em-dock-btn';
-      b.setAttribute('data-nav-idx', String(it.idx));
-      b.innerHTML = it.icon + '<span>' + it.label + '</span>';
-      b.addEventListener('click', function() {
-        var target = document.querySelectorAll('#stSidebar .nav-item')[it.idx];
-        if (target) target.click();
-        syncActive();
-      });
-      dock.appendChild(b);
-    });
-    document.body.appendChild(dock);
-    function syncActive() {
+  function wireDock() {
+    var dock = document.getElementById('emFloatingDock');
+    if (!dock) return;
+    var sb = document.getElementById('stSidebar');
+    function sync() {
       var list = document.querySelectorAll('#stSidebar .nav-item');
       var activeIdx = 0;
       list.forEach(function(el, i) { if (el.classList.contains('active')) activeIdx = i; });
+      var known = [0,1,2,3];
+      var match = known.indexOf(activeIdx) !== -1 ? activeIdx : -1;
       dock.querySelectorAll('.em-dock-btn').forEach(function(b) {
-        b.classList.toggle('active', Number(b.getAttribute('data-nav-idx')) === activeIdx);
+        b.classList.toggle('active', Number(b.getAttribute('data-nav-idx')) === match);
       });
     }
-    syncActive();
-    var sb = document.getElementById('stSidebar');
+    dock.querySelectorAll('.em-dock-btn').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var idx = Number(b.getAttribute('data-nav-idx'));
+        if (idx === -1) {
+          var bd = document.getElementById('ptDrawerBackdrop');
+          if (sb) sb.classList.add('drawer-open');
+          if (bd) bd.classList.add('open');
+          return;
+        }
+        var target = document.querySelectorAll('#stSidebar .nav-item')[idx];
+        if (target) target.click();
+        setTimeout(sync, 25);
+      });
+    });
+    sync();
     if (sb && window.MutationObserver) {
-      new MutationObserver(syncActive).observe(sb, { attributes: true, subtree: true, attributeFilter: ['class'] });
-    }
-    if (navs && navs.length) {
-      navs.forEach(function(n) { n.addEventListener('click', function() { setTimeout(syncActive, 20); }); });
+      new MutationObserver(sync).observe(sb, { attributes: true, subtree: true, attributeFilter: ['class'] });
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDock);
-  else initDock();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireDock);
+  else wireDock();
 })();
 </script>
 </body>
