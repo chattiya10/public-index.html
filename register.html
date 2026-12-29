@@ -2120,30 +2120,12 @@
     document.getElementById('finishedBackBtn').addEventListener('click', () => showView('role'));
 
     function setupLineLoginUi() {
-      const qs = new URLSearchParams(window.location.search || '');
-      const qsUid = (qs.get('uid') || '').trim();
-      const qsName = (qs.get('name') || '').trim();
-      const qsRole = (qs.get('role') || '').trim().toLowerCase();
-      const qsErr = (qs.get('error') || '').trim();
-      if (qsUid) {
-        if (!lineUidInput.value.trim()) lineUidInput.value = qsUid;
-        document.getElementById('lineLinkedFlag').value = '1';
-      }
-      if (qsName && !document.getElementById('lineDisplayName').value.trim()) {
-        document.getElementById('lineDisplayName').value = qsName;
-      }
-      if (qsRole && !document.getElementById('initialRole').value.trim()) {
-        document.getElementById('initialRole').value = qsRole;
-      }
-      if (qsErr && !document.getElementById('lineAuthError').value.trim()) {
-        document.getElementById('lineAuthError').value = 'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ (' + qsErr + ') กรุณาลองใหม่';
-      }
       const linked = document.getElementById('lineLinkedFlag').value === '1';
       const displayName = document.getElementById('lineDisplayName').value.trim();
       const picUrl = document.getElementById('linePictureUrl').value.trim();
       const authErr = document.getElementById('lineAuthError').value.trim();
-      const stuUrl = document.getElementById('lineLoginStudentUrl').value.trim() || 'https://classroom-d1-api.chattriya14.workers.dev/auth/line/login?role=student';
-      const tchUrl = document.getElementById('lineLoginTeacherUrl').value.trim() || 'https://classroom-d1-api.chattriya14.workers.dev/auth/line/login?role=teacher';
+      const stuUrl = document.getElementById('lineLoginStudentUrl').value.trim();
+      const tchUrl = document.getElementById('lineLoginTeacherUrl').value.trim();
       const initRole = document.getElementById('initialRole').value.trim().toLowerCase();
 
       document.querySelectorAll('.line-login-link').forEach((a) => {
@@ -2155,7 +2137,7 @@
           a.setAttribute('href', '#');
           a.addEventListener('click', (e) => {
             e.preventDefault();
-            showAlert('กรุณาลองเข้าสู่ระบบด้วย LINE อีกครั้ง', 'warn');
+            showAlert('ยังไม่ได้ตั้งค่า LINE Login URL', 'warn');
           });
         }
       });
@@ -2352,7 +2334,7 @@
             return;
           }
           botEmailValue = res.botEmail || '';
-          document.getElementById('botEmailText').textContent = botEmailValue || 'ยังไม่ได้ตั้งค่า BOT_EMAIL ใน Script Properties';
+          document.getElementById('botEmailText').textContent = botEmailValue || 'ยังไม่ได้ตั้งค่าอีเมลระบบ';
 
           const pinCard = document.getElementById('stepPinCard');
           const alreadyCard = document.getElementById('stepAlreadyCard');
@@ -2401,7 +2383,7 @@
 
     document.getElementById('copyBotEmailBtn').addEventListener('click', () => {
       if (!botEmailValue) {
-        showAlert('ยังไม่ได้ตั้งค่า BOT_EMAIL ใน Script Properties', 'warn');
+        showAlert('ยังไม่ได้ตั้งค่าอีเมลระบบ', 'warn');
         return;
       }
       copyTextSafe(botEmailValue, 'คัดลอกอีเมลบอทแล้ว');

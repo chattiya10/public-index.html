@@ -2339,7 +2339,7 @@
       }
       const lineUrlEl = document.getElementById('lineLoginStudentPortalUrl');
       const lineBtn = document.getElementById('stLineLoginBtn');
-      const lineUrl = (lineUrlEl ? lineUrlEl.value.trim() : '') || 'https://classroom-d1-api.chattriya14.workers.dev/auth/line/login?role=student';
+      const lineUrl = lineUrlEl ? lineUrlEl.value.trim() : '';
       if (lineBtn) {
         if (lineUrl && /^https?:\/\//.test(lineUrl)) {
           lineBtn.setAttribute('href', lineUrl);
@@ -2348,7 +2348,7 @@
           lineBtn.href = '#';
           lineBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            showAlert('stLoginAlert', 'กรุณาลองเข้าสู่ระบบด้วย LINE อีกครั้ง', 'err');
+            showAlert('stLoginAlert', 'ยังไม่ได้ตั้งค่า LINE_LOGIN_CHANNEL_ID ใน Script Properties หรือยังไม่ได้ Deploy เวอร์ชันใหม่ครับ', 'err');
           });
         }
       }

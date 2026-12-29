@@ -3726,11 +3726,9 @@
             ? '<span class="badge badge-warn" id="attBadge-' + idx + '">' + escapeHtml(cur) + '</span>'
             : '<span class="badge badge-err" id="attBadge-' + idx + '">' + escapeHtml(cur) + '</span>');
 
-        const _stuNo = (st.studentNo != null && st.studentNo !== '') ? st.studentNo : ((st.student_no != null && st.student_no !== '') ? st.student_no : '-');
-        const _stuName = st.displayName || st.display_name || st.name || '-';
         return '<tr>' +
-          '<td>' + escapeHtml(_stuNo) + '</td>' +
-          '<td>' + escapeHtml(_stuName) + '</td>' +
+          '<td>' + escapeHtml(st.studentNo || '-') + '</td>' +
+          '<td>' + escapeHtml(st.displayName || '-') + '</td>' +
           '<td>' + statusBadge + '</td>' +
           '<td>' +
             '<select class="att-select" data-att-select-idx="' + idx + '" aria-label="สถานะการเข้าเรียน">' +
@@ -3802,10 +3800,10 @@
         .setAttendanceStatus(session.pin, {
           sessionId: currentAttSession.sessionId,
           classroom: document.getElementById('attRoomSelect').value,
-          studentId: st.studentId || st.student_id || '',
-          studentNo: (st.studentNo != null && st.studentNo !== '') ? st.studentNo : (st.student_no != null ? st.student_no : ''),
-          displayName: st.displayName || st.display_name || st.name || '',
-          lineUserId: st.lineUserId || st.line_user_id || '',
+          studentId: st.studentId || '',
+          studentNo: st.studentNo != null ? st.studentNo : '',
+          displayName: st.displayName || '',
+          lineUserId: st.lineUserId || '',
           status,
         });
     }
@@ -3971,7 +3969,7 @@
       const urlEl = document.getElementById('lineLoginTeacherUrl');
       const btnEl = document.getElementById('teacherLineLoginBtn');
       if (!btnEl) return;
-      const url = (urlEl ? urlEl.value.trim() : '') || 'https://classroom-d1-api.chattriya14.workers.dev/auth/line/login?role=teacher';
+      const url = urlEl ? urlEl.value.trim() : '';
       if (url && /^https?:\/\//.test(url)) {
         btnEl.setAttribute('href', url);
         btnEl.setAttribute('target', '_top');
@@ -3979,7 +3977,7 @@
         btnEl.href = '#';
         btnEl.addEventListener('click', (e) => {
           e.preventDefault();
-          showElAlert('loginAlert', 'กรุณาลองเข้าสู่ระบบด้วย LINE อีกครั้ง', 'err');
+          showElAlert('loginAlert', 'ยังไม่ได้ตั้งค่า LINE_LOGIN_CHANNEL_ID ใน Script Properties หรือยังไม่ได้ Deploy เวอร์ชันใหม่ครับ', 'err');
         });
       }
     })();

@@ -1496,17 +1496,11 @@
         return (s.indexOf('<?') !== -1 || s.indexOf('?>') !== -1) ? '' : s;
       }
       const hasGas = (typeof google !== 'undefined' && !!(google.script && google.script.run));
-      const urlParams = new URLSearchParams(window.location.search || '');
-      const baseUrl = cleanTpl(document.getElementById('appBaseUrl').value) || window.location.origin;
-      let assignmentId = cleanTpl(document.getElementById('initAssignmentId').value) || String(urlParams.get('aid') || urlParams.get('assignmentId') || urlParams.get('assignment_id') || '').trim();
-      let initTitle = cleanTpl(document.getElementById('initQuizTitle').value) || String(urlParams.get('title') || '').trim();
-      let initTab = (cleanTpl(document.getElementById('initTab').value) || String(urlParams.get('tab') || '')).trim().toLowerCase();
-      let teacherPin = cleanTpl(document.getElementById('initTeacherPin').value) || String(urlParams.get('pin') || '').trim();
-      if (assignmentId) {
-        try {
-          sessionStorage.setItem('quiz_builder_active_v1', JSON.stringify({ aid: assignmentId, title: initTitle, tab: initTab }));
-        } catch (e) {}
-      }
+      const baseUrl = cleanTpl(document.getElementById('appBaseUrl').value);
+      let assignmentId = cleanTpl(document.getElementById('initAssignmentId').value);
+      let initTitle = cleanTpl(document.getElementById('initQuizTitle').value);
+      let initTab = cleanTpl(document.getElementById('initTab').value).toLowerCase();
+      let teacherPin = cleanTpl(document.getElementById('initTeacherPin').value);
 
       if (!assignmentId) {
         try {
@@ -2211,7 +2205,7 @@
               showAlert((res && res.error) || 'โหลดข้อมูลแบบทดสอบไม่สำเร็จ', 'err');
               return;
             }
-            const t = (res.assignment && res.assignment.title) || res.title || initTitle || 'ออกแบบแบบทดสอบ';
+            const t = (res.assignment && res.assignment.title) || initTitle || 'ออกแบบแบบทดสอบ';
             initTitle = t;
             $('quizTitleText').textContent = `แบบทดสอบ • ${t}`;
             if ($('qTitleInput')) $('qTitleInput').value = t;
