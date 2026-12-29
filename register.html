@@ -1436,13 +1436,71 @@ html, body {
   aside.sidebar.open,
   aside.sidebar.is-open,
   aside.sidebar.mobile-open,
+  aside.sidebar.drawer-open,
   #ptSidebar.open,
   #ptSidebar.is-open,
   #ptSidebar.mobile-open,
+  #ptSidebar.drawer-open,
   #stSidebar.open,
   #stSidebar.is-open,
-  #stSidebar.mobile-open {
+  #stSidebar.mobile-open,
+  #stSidebar.drawer-open {
     transform: translateX(0) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #ffffff !important;
+    border-radius: 0 22px 22px 0 !important;
+    border-right: 1px solid #e6ece7 !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+    padding: 18px 14px max(24px, env(safe-area-inset-bottom)) !important;
+    z-index: 260 !important;
+  }
+  aside.sidebar, #ptSidebar, #stSidebar {
+    z-index: 260 !important;
+  }
+  .pt-drawer-backdrop, .drawer-backdrop {
+    z-index: 250 !important;
+    background: rgba(15, 23, 42, 0.42) !important;
+    backdrop-filter: blur(2px) !important;
+    -webkit-backdrop-filter: blur(2px) !important;
+  }
+  .pt-drawer-backdrop.open, .drawer-backdrop.open {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  /* Crisp desktop-like nav pills inside mobile drawer */
+  #ptSidebar .nav-item, #stSidebar .nav-item, aside.sidebar .nav-item {
+    border-radius: 13px !important;
+    padding: 10px 13px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    margin-bottom: 3px !important;
+  }
+  #ptSidebar .nav-item.active, #stSidebar .nav-item.active, aside.sidebar .nav-item.active {
+    background: #fff2e6 !important;
+    color: #d97736 !important;
+    border: 1px solid #f7d9bd !important;
+    font-weight: 600 !important;
+  }
+  #ptSidebar .brand, #stSidebar .brand, aside.sidebar .brand {
+    padding-right: 40px !important;
+  }
+  #ptDrawerCloseBtn, #stDrawerCloseBtn, .sidebar-close-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    background: #f4f6f4 !important;
+    border: 1px solid #e2e8e4 !important;
+    color: #1c2b24 !important;
+    position: absolute !important;
+    top: 16px !important;
+    right: 12px !important;
+    z-index: 270 !important;
   }
 
   /* Hide desktop collapse hinge button on mobile */
