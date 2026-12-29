@@ -2967,6 +2967,8 @@
   </div>
 
   <script>
+function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d+)\.0+$/,'$1'):'';}
+
     const SESSION_KEY = 'teacher_portal_session_v1';
     const ACTIVE_TAB_KEY = 'teacher_portal_active_tab_v1';
     const VALID_VIEWS = ['dashboard', 'grading', 'review', 'criteria', 'attendance', 'students', 'owner'];
@@ -3342,7 +3344,7 @@
       let totalDone = 0, totalMiss = 0;
 
       tbody.innerHTML = students.map((s) => {
-        const no = s.studentNo != null ? s.studentNo : (s.student_no || '-');
+        const no = __fmtNo(s.studentNo != null ? s.studentNo : s.student_no) || '-';
         const name = s.displayName || s.name || s.display_name || '-';
         const room = s.classroom || '-';
         const done = Number(s.submitted != null ? s.submitted : (s.doneCount != null ? s.doneCount : (s.turnedIn || 0)));
@@ -3727,7 +3729,7 @@
             : '<span class="badge badge-err" id="attBadge-' + idx + '">' + escapeHtml(cur) + '</span>');
 
         return '<tr>' +
-          '<td>' + escapeHtml(st.studentNo || '-') + '</td>' +
+          '<td>' + escapeHtml(__fmtNo(st.studentNo) || '-') + '</td>' +
           '<td>' + escapeHtml(st.displayName || '-') + '</td>' +
           '<td>' + statusBadge + '</td>' +
           '<td>' +
@@ -3801,7 +3803,7 @@
           sessionId: currentAttSession.sessionId,
           classroom: document.getElementById('attRoomSelect').value,
           studentId: st.studentId || '',
-          studentNo: st.studentNo != null ? st.studentNo : '',
+          studentNo: __fmtNo(st.studentNo),
           displayName: st.displayName || '',
           lineUserId: st.lineUserId || '',
           status,
@@ -4225,7 +4227,7 @@
           ? '<button type="button" class="btn btn-outline btn-sm" data-reset-idx="' + idx + '">รีเซ็ต</button>'
           : '<span style="font-size:12px;color:#94A3B8;">อัตโนมัติ</span>';
         return '<tr>' +
-          '<td>' + escapeHtml(st.studentNo || '-') + '</td>' +
+          '<td>' + escapeHtml(__fmtNo(st.studentNo) || '-') + '</td>' +
           '<td>' + escapeHtml(st.displayName || '-') + '</td>' +
           '<td>' + escapeHtml(st.classroom || '-') + '</td>' +
           '<td>' +
@@ -4728,7 +4730,7 @@
           const miss = Number(s.missing != null ? s.missing : (s.missingCount != null ? s.missingCount : 0));
           const risk = classifyRisk(miss, cfg);
           return [
-            s.studentNo != null ? s.studentNo : (s.student_no || '-'),
+            __fmtNo(s.studentNo != null ? s.studentNo : s.student_no) || '-',
             s.displayName || s.name || s.display_name || '-',
             s.classroom || '-',
             s.submitted != null ? s.submitted : (s.doneCount != null ? s.doneCount : (s.turnedIn || 0)),
@@ -4762,7 +4764,7 @@
           const stEl = document.querySelector('[data-grade-status="' + idx + '"]');
           const scEl = document.querySelector('[data-grade-score="' + idx + '"]');
           return [
-            st.studentNo || '-',
+            __fmtNo(st.studentNo) || '-',
             st.displayName || '-',
             st.classroom || '-',
             stEl ? stEl.value : (st.status || 'ยังไม่ส่ง'),
@@ -4785,7 +4787,7 @@
         const rows = (window.__attStudentsCache || []).map((st) => {
           const v = st.status || 'ขาด';
           return [
-            st.studentNo != null && st.studentNo !== '' ? st.studentNo : '-',
+            __fmtNo(st.studentNo) || '-',
             st.displayName || '-',
             v === 'ลา' ? 'ลาป่วย' : v,
           ];
@@ -5538,7 +5540,7 @@
             ? `<button type="button" class="rev-tool-btn" onclick="openReviewModal(${idxInAll})">ตรวจ</button>`
             : '<span style="font-size:12px;color:#94A3B8;">ยังไม่ส่ง</span>');
         return `<tr>
-          <td>${revEscape(it.student_no)}</td>
+          <td>${revEscape(__fmtNo(it.student_no))}</td>
           <td>${revEscape(it.student_name)}${grpBadge}</td>
           <td>${srcText}</td>
           <td>${stBadge}${lateBadge}${prevNote}</td>
@@ -5801,7 +5803,7 @@
       revState.strokes = [];
 
       document.getElementById('reviewModal').classList.remove('hidden');
-      document.getElementById('revModalTitle').textContent = `เลขที่ ${item.student_no} • ${item.student_name}`;
+      document.getElementById('revModalTitle').textContent = `เลขที่ ${__fmtNo(item.student_no)} • ${item.student_name}`;
       document.getElementById('revModalSub').textContent = `${(revState.assignmentMeta && revState.assignmentMeta.title) || ''} • รอบ v${item.version || 1} • ${item.source || '-'}${item.is_late ? ' • ส่งช้า' : ''}`;
       document.getElementById('revAutoSaveBadge').textContent = 'พร้อมบันทึก';
       document.getElementById('revScoreInput').value = item.score !== null && item.score !== undefined ? String(item.score) : '';
@@ -6669,7 +6671,7 @@
           if (st.classroom_linked) flags.push('CR');
           const statusText = flags.length ? flags.join(' · ') : 'ยังไม่ผูก';
           return '<tr>'
-            + '<td style="text-align:center;">' + esc_(st.student_no || '-') + '</td>'
+            + '<td style="text-align:center;">' + esc_(__fmtNo(st.student_no) || '-') + '</td>'
             + '<td>' + esc_(st.classroom || '-') + '</td>'
             + '<td style="font-size:12px;color:var(--text-muted);">' + esc_(st.student_id || '') + '</td>'
             + '<td>' + esc_(st.display_name || '') + '</td>'
@@ -6788,7 +6790,7 @@
         document.getElementById('editStudentDeleteConfirmBox')?.classList.add('hidden');
         document.getElementById('editStId').value = st.student_id || '';
         document.getElementById('editStClassroom').value = st.classroom || '';
-        document.getElementById('editStNo').value = st.student_no !== undefined ? String(st.student_no) : '';
+        document.getElementById('editStNo').value = __fmtNo(st.student_no);
         document.getElementById('editStName').value = st.display_name || '';
         document.getElementById('editStEmail').value = st.email || '';
         openModal_('editStudentModal');
@@ -6944,7 +6946,7 @@
         lines.push(['ครูที่ปรึกษา : ' + d.advisor].map(escCsv).join(','));
         lines.push(['เลขที่', 'เลขประจำตัว', 'ชื่อ นามสกุล', '', '', '', '', '', '', '', ''].map(escCsv).join(','));
         d.list.forEach((st, idx) => {
-          const noTxt = (st.student_no !== undefined && String(st.student_no).trim() !== '') ? st.student_no : (idx + 1);
+          const noTxt = __fmtNo(st.student_no) || (idx + 1);
           lines.push([noTxt, st.student_id || '', st.display_name || '', '', '', '', '', '', '', '', ''].map(escCsv).join(','));
         });
         lines.push(['', '', d.summaryText, '', '', '', '', '', '', '', ''].map(escCsv).join(','));
@@ -6962,7 +6964,7 @@
               ['เลขที่', 'เลขประจำตัว', 'ชื่อ นามสกุล', '', '', '', '', '', '', '', ''],
             ];
             d.list.forEach((st, idx) => {
-              const noTxt = (st.student_no !== undefined && String(st.student_no).trim() !== '') ? st.student_no : (idx + 1);
+              const noTxt = __fmtNo(st.student_no) || (idx + 1);
               aoa.push([noTxt, st.student_id || '', st.display_name || '', '', '', '', '', '', '', '', '']);
             });
             aoa.push(['', '', d.summaryText, '', '', '', '', '', '', '', '']);
@@ -6990,7 +6992,7 @@
       function exportRosterPrintHtml_(d, autoPrint) {
         const blankCells = '<td></td>'.repeat(8);
         const rowsHtml = d.list.map((st, idx) => {
-          const noTxt = (st.student_no !== undefined && String(st.student_no).trim() !== '') ? st.student_no : (idx + 1);
+          const noTxt = __fmtNo(st.student_no) || (idx + 1);
           return '<tr>'
             + '<td class="col-no">' + esc_(noTxt) + '</td>'
             + '<td class="col-id">' + esc_(st.student_id || '') + '</td>'

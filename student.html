@@ -1834,11 +1834,11 @@
           document.getElementById('stBarSchool').value = res.student.school_name || '-';
           document.getElementById('stBarName').value = res.student.display_name || '-';
           document.getElementById('stBarRoom').value = res.student.classroom || '-';
-          document.getElementById('stBarNo').value = res.student.student_no || '-';
+          document.getElementById('stBarNo').value = __fmtNo(res.student.student_no) || '-';
 
           document.getElementById('sidebarSchoolText').textContent = res.student.school_name || 'โรงเรียน';
           document.getElementById('sidebarUserName').textContent = res.student.display_name || '-';
-          document.getElementById('sidebarUserMeta').textContent = `ห้อง ${res.student.classroom || '-'} • เลขที่ ${res.student.student_no || '-'}`;
+          document.getElementById('sidebarUserMeta').textContent = `ห้อง ${res.student.classroom || '-'} • เลขที่ ${__fmtNo(res.student.student_no) || '-'}`;
 
           renderCourseComboMenu('');
           renderAll();
@@ -2042,7 +2042,7 @@
       document.getElementById('profileDetails').innerHTML =
         `<div><strong>โรงเรียน:</strong> ${esc(s.school_name || '-')}</div>` +
         `<div><strong>ชื่อ-นามสกุล:</strong> ${esc(s.display_name || '-')}</div>` +
-        `<div><strong>ชั้น / ห้องเรียน:</strong> ${esc(s.classroom || '-')} • <strong>เลขที่:</strong> ${esc(s.student_no || '-')}</div>` +
+        `<div><strong>ชั้น / ห้องเรียน:</strong> ${esc(s.classroom || '-')} • <strong>เลขที่:</strong> ${esc(__fmtNo(s.student_no) || '-')}</div>` +
         `<div><strong>อีเมล:</strong> ${esc(s.email || '-')}</div>` +
         `<div><strong>รหัส PIN เข้าสู่ระบบ:</strong> ${s.pin_code ? `<span style="font-family:monospace;font-weight:700;letter-spacing:1.5px;">${esc(s.pin_code)}</span>` : '<span style="color:var(--text-muted);">-</span>'}</div>`;
     }
@@ -2069,7 +2069,7 @@
       box.innerHTML = others.map((m) =>
         `<label class="member-row">
           <input type="checkbox" class="dw-member-chk" value="${esc(m.student_id)}" ${pre.has(m.student_id) ? 'checked' : ''}>
-          <span>เลขที่ ${esc(m.student_no || '-')} • ${esc(m.display_name)}</span>
+          <span>เลขที่ ${esc(__fmtNo(m.student_no) || '-')} • ${esc(m.display_name)}</span>
         </label>`
       ).join('');
     }
@@ -2518,6 +2518,8 @@
 
 
   <script>
+function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d+)\.0+$/,'$1'):'';}
+
     (function () {
       let qaState = {
         assignmentId: '',

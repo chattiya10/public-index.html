@@ -1725,6 +1725,8 @@
   </div>
 
   <script>
+function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d+)\.0+$/,'$1'):'';}
+
     const lineUidInput = document.getElementById('lineUserId');
     const uidBadge = document.getElementById('uidBadge');
     const heroTitle = document.getElementById('heroTitle');
@@ -2204,7 +2206,7 @@
 
           if (ex) {
             document.getElementById('displayName').value = ex.displayName || '';
-            document.getElementById('studentNo').value = ex.studentNo || '';
+            document.getElementById('studentNo').value = __fmtNo(ex.studentNo);
             document.getElementById('email').value = ex.email || '';
             submitBtn.textContent = 'อัปเดตข้อมูลนักเรียน';
           }

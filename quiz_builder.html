@@ -1489,6 +1489,8 @@
   </div>
 
   <script>
+function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d+)\.0+$/,'$1'):'';}
+
     (function () {
       const SESSION_KEY = 'teacher_portal_session_v1';
       function cleanTpl(val) {
@@ -1956,14 +1958,14 @@
             const stBadge = r.status === 'GRADED' ? 'ok' : 'warn';
             return `<label class="check-item" style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;background:#fff;">
               <input type="checkbox" class="bulk-st-chk" value="${esc(r.studentId)}">
-              <span>${r.studentNo ? 'เลขที่ ' + esc(r.studentNo) + ' • ' : ''}${esc(r.studentName)}</span>
+              <span>${__fmtNo(r.studentNo) ? 'เลขที่ ' + esc(__fmtNo(r.studentNo)) + ' • ' : ''}${esc(r.studentName)}</span>
               <span class="badge ${stBadge}">${r.status === 'GRADED' ? 'ผ่านแล้ว' : 'รอตรวจ'}</span>
             </label>`;
           }).join('');
         }
         const prevSid = sel ? sel.value : '';
         if (sel) {
-          sel.innerHTML = done.map((r) => `<option value="${esc(r.studentId)}">${r.studentNo ? 'เลขที่ ' + esc(r.studentNo) + ' — ' : ''}${esc(r.studentName)} (${r.status === 'GRADED' ? 'ผ่านแล้ว' : 'รอตรวจ'})</option>`).join('');
+          sel.innerHTML = done.map((r) => `<option value="${esc(r.studentId)}">${__fmtNo(r.studentNo) ? 'เลขที่ ' + esc(__fmtNo(r.studentNo)) + ' — ' : ''}${esc(r.studentName)} (${r.status === 'GRADED' ? 'ผ่านแล้ว' : 'รอตรวจ'})</option>`).join('');
           sel.value = done.some((r) => r.studentId === prevSid) ? prevSid : done[0].studentId;
         }
         renderSelectedStudentGrade();
@@ -2025,7 +2027,7 @@
         wrap.innerHTML = `
           <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
             <div>
-              <div style="font-size:16px;font-weight:700;">${r.studentNo ? 'เลขที่ ' + esc(r.studentNo) + ' • ' : ''}${esc(r.studentName)}</div>
+              <div style="font-size:16px;font-weight:700;">${__fmtNo(r.studentNo) ? 'เลขที่ ' + esc(__fmtNo(r.studentNo)) + ' • ' : ''}${esc(r.studentName)}</div>
               <div style="font-size:12.5px;color:#64748b;">คะแนนตรวจอัตโนมัติ: <strong>${Number(r.autoScore || 0)}</strong> • สลับแท็บ: <strong>${r.tabSwitchCount || 0} ครั้ง</strong>${r.passStatus === 'PASS' ? ' • <strong style="color:#15803d;">ผ่าน</strong>' : (r.passStatus === 'FAIL' ? ' • <strong style="color:#b91c1c;">ไม่ผ่าน</strong>' : '')}</div>
             </div>
             <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap;">
@@ -2105,7 +2107,7 @@
             return `<div style="font-size:12.5px;color:#334155;"><strong>ข้อ ${qi + 1}:</strong> ${esc(q.prompt || '')}<div style="margin-top:3px;">${ansHtml}</div></div>`;
           }).join('');
           return `<tr>
-            <td>${esc(r.studentNo || '-')}</td>
+            <td>${esc(__fmtNo(r.studentNo) || '-')}</td>
             <td>${esc(r.studentName || r.studentId)}</td>
             <td>${stTxt}</td>
             <td style="text-align:right;font-weight:600;">${scTxt}</td>
