@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบติดตามงานนักเรียน</title>
+  <title>Classroom Trackers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1453,8 +1453,8 @@ html, body {
   .pt-drawer-backdrop, .drawer-backdrop {
     z-index: 250 !important;
     background: rgba(15, 23, 42, 0.42) !important;
-    backdrop-filter: blur(2px) !important;
-    -webkit-backdrop-filter: blur(2px) !important;
+    
+    
   }
   .pt-drawer-backdrop.open, .drawer-backdrop.open {
     opacity: 1 !important;
@@ -1527,8 +1527,8 @@ html, body {
     top: 0 !important;
     z-index: 120 !important;
     background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    
+    
     border-bottom: 1px solid #e5ebe6 !important;
     padding: 10px 14px !important;
     margin: 0 !important;
@@ -1638,7 +1638,7 @@ html, body {
   display: none !important;
 }
 
-/* Floating Pill Bottom Dock (Mobile & Tablet <= 1024px) — Real Classroom Hub Colors */
+/* Floating Pill Bottom Dock (Mobile & Tablet <= 1024px) — Real Classroom Trackers Colors */
 #emFloatingDock {
   display: none;
 }
@@ -1663,8 +1663,8 @@ html, body {
     padding: 6px 7px;
     border-radius: 999px;
     background: rgba(30, 63, 51, 0.96);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    
+    
     border: 1px solid rgba(255, 255, 255, 0.16);
     box-shadow: 0 14px 36px -8px rgba(18, 38, 30, 0.45), 0 4px 12px rgba(0, 0, 0, 0.14);
     max-width: calc(100vw - 16px);
@@ -1785,8 +1785,8 @@ html, body {
   color: #1b4a39;
   letter-spacing: 0.01em;
   margin-bottom: 8px;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  
+  
 }
 .em-glass-eyebrow .em-dot {
   width: 6px;
@@ -1823,8 +1823,8 @@ html, body {
   background: linear-gradient(145deg, rgba(255,255,255,0.78), rgba(255,255,255,0.34));
   border: 1px solid rgba(255,255,255,0.88);
   box-shadow: 0 8px 20px -8px rgba(18, 60, 44, 0.25), inset 0 1px 0 rgba(255,255,255,0.95);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  
+  
   color: #174b38;
 }
 .em-glass-badge svg {
@@ -1870,8 +1870,8 @@ html, body {
   /* Compact elevated frosted-white cards (no old flat boxy borders) */
   .card, .panel, .section-card, .filter-bar, .filter-row, .assign-card {
     background: rgba(255, 255, 255, 0.90) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
+    
+    
     border: 1px solid rgba(255, 255, 255, 0.92) !important;
     border-radius: 20px !important;
     box-shadow:
@@ -2376,6 +2376,173 @@ aside.sidebar, #ptSidebar, #stSidebar {
   }
 }
 </style>
+
+<style id="ct-pastel-suite">
+  :root {
+    --ct-bg: #ECEFEB;
+    --ct-surface: #FFFFFF;
+    --ct-soft: #E4ECE1;
+    --ct-soft-2: #F4F7F3;
+    --ct-accent: #6F8F5B;
+    --ct-dark: #1A2B18;
+    --ct-border: rgba(26, 43, 24, 0.10);
+  }
+  body {
+    background: var(--ct-bg) !important;
+    color: var(--ct-dark) !important;
+  }
+  /* Fix dropdown clipping & blur stacking bug */
+  .card, .panel, .section-card, .filter-bar, .filter-row, .assign-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+    border-color: var(--ct-border) !important;
+  }
+  .combo-menu, .export-menu, [role="listbox"] {
+    z-index: 9999 !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 12px 32px rgba(26, 43, 24, 0.16) !important;
+    border: 1px solid var(--ct-border) !important;
+  }
+  /* Hide portal bento/stats/dock before teacher login */
+  body.ct-logged-out #emPortalBentoWidget,
+  body.ct-logged-out .em-pbw-stats4,
+  body.ct-logged-out #emFloatingDock {
+    display: none !important;
+  }
+  /* Notification Bell */
+  .ct-bell-wrap {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 9000;
+  }
+  .ct-bell-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--ct-border);
+    background: #FFFFFF;
+    color: #1A2B18;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(26, 43, 24, 0.10);
+    position: relative;
+  }
+  .ct-bell-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #DC2626;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ct-bell-panel {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: min(330px, 88vw);
+    max-height: 62vh;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border: 1px solid var(--ct-border);
+    border-radius: 16px;
+    box-shadow: 0 18px 42px rgba(26, 43, 24, 0.18);
+    padding: 12px;
+    display: none;
+  }
+  .ct-bell-panel.open { display: block; }
+  .ct-bell-item {
+    padding: 9px 10px;
+    border-radius: 10px;
+    background: #F4F7F3;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    border-left: 3px solid #6F8F5B;
+  }
+  .ct-bell-item.read { background: #FAFBF9; border-left-color: #CBD5C8; opacity: 0.78; }
+  /* Mobile grading table cards */
+  @media (max-width: 720px) {
+    .ct-grade-table, .ct-grade-table tbody, .ct-grade-table tr, .ct-grade-table td {
+      display: block !important;
+      width: 100% !important;
+    }
+    .ct-grade-table thead { display: none !important; }
+    .ct-grade-table tr {
+      background: #FFFFFF;
+      border: 1px solid var(--ct-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(26, 43, 24, 0.05);
+    }
+    .ct-grade-table td {
+      border: none !important;
+      padding: 3px 0 !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+    .ct-grade-table td::before {
+      content: attr(data-label);
+      color: #5F667A;
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+  .ct-review-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    background: #1A2B18;
+    color: #FFFFFF;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ct-review-btn:hover { background: #6F8F5B; }
+  /* Full-screen GoodNotes grader modal */
+  #ctGraderOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(26, 43, 24, 0.65);
+    display: none;
+    flex-direction: column;
+  }
+  #ctGraderOverlay.open { display: flex; }
+  #ctGraderOverlay iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: #ECEFEB;
+  }
+  .ct-grader-close-bar {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    z-index: 100000;
+    display: none;
+  }
+  #ctGraderOverlay.open .ct-grader-close-bar { display: block; }
+</style>
+
 </head>
 <body>
   <input id="appBaseUrl" type="hidden" value="">
@@ -2458,7 +2625,7 @@ aside.sidebar, #ptSidebar, #stSidebar {
 </div>
 <div class="em-hero">
         <div class="em-hero-text">
-          <div class="em-hero-eyebrow">Classroom Hub · พื้นที่นักเรียน</div>
+          <div class="em-hero-eyebrow">Classroom Trackers · พื้นที่นักเรียน</div>
           <h2 class="em-hero-title">ติดตามงาน คะแนน และกำหนดส่งของฉัน</h2>
           <p class="em-hero-sub">ส่งงานออนไลน์ ตรวจสถานะงาน และเช็กคะแนนสะสมได้จากหน้านี้</p>
         </div>
@@ -4262,5 +4429,64 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
   else initBento();
 })();
 </script>
+
+<script>
+  // Fix mobile touch/blur race on searchable .combo-menu dropdowns
+  document.addEventListener('pointerdown', function (ev) {
+    var opt = ev.target && ev.target.closest ? ev.target.closest('.combo-menu button, .combo-menu li, .combo-opt') : null;
+    if (opt) ev.preventDefault();
+  }, true);
+</script>
+
+<div class="ct-bell-wrap" id="ctBellWrap">
+  <button type="button" class="ct-bell-btn" id="ctBellBtn" aria-label="การแจ้งเตือน">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span class="ct-bell-dot" id="ctBellDot" style="display:none;">0</span>
+  </button>
+  <div class="ct-bell-panel" id="ctBellPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:13.5px;color:#1A2B18;">การแจ้งเตือน</strong>
+      <button type="button" id="ctBellReadAll" style="border:none;background:none;color:#6F8F5B;font-size:12px;font-weight:600;cursor:pointer;">อ่านทั้งหมด</button>
+    </div>
+    <div id="ctBellList" style="font-size:12.5px;color:#5F667A;">กำลังโหลด...</div>
+  </div>
+</div>
+<script>
+  (function () {
+    var btn = document.getElementById('ctBellBtn');
+    var panel = document.getElementById('ctBellPanel');
+    var dot = document.getElementById('ctBellDot');
+    var list = document.getElementById('ctBellList');
+    var readAll = document.getElementById('ctBellReadAll');
+    if (!btn || !panel) return;
+    function escH(s) { return String(s || '').replace(/[&<>"']/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+    function loadNotifs() {
+      if (typeof window.apiCall !== 'function') return;
+      var payload = { role: 'STUDENT', userId: (window.stState && window.stState.student && window.stState.student.student_id) || 'ALL', schoolId: (window.stState && window.stState.student && window.stState.student.school_id) || '' };
+      window.apiCall('getNotifications', payload).then(function (res) {
+        if (!res || !res.ok) return;
+        var items = res.items || [];
+        var unread = Number(res.unreadCount || 0);
+        if (unread > 0) { dot.style.display = 'inline-flex'; dot.textContent = unread > 99 ? '99+' : String(unread); }
+        else { dot.style.display = 'none'; }
+        if (!items.length) { list.innerHTML = '<div style="text-align:center;padding:14px 6px;color:#8A948A;">ยังไม่มีการแจ้งเตือน</div>'; return; }
+        list.innerHTML = items.map(function (n) {
+          return '<div class="ct-bell-item' + (Number(n.is_read || 0) ? ' read' : '') + '">' +
+            '<div style="font-weight:700;color:#1A2B18;">' + escH(n.title) + '</div>' +
+            '<div style="color:#4B5563;margin-top:2px;">' + escH(n.body) + '</div>' +
+            '</div>';
+        }).join('');
+      }).catch(function () {});
+    }
+    btn.addEventListener('click', function () { panel.classList.toggle('open'); if (panel.classList.contains('open')) loadNotifs(); });
+    document.addEventListener('click', function (ev) { if (!ev.target.closest || !ev.target.closest('#ctBellWrap')) panel.classList.remove('open'); });
+    if (readAll) readAll.addEventListener('click', function () {
+      if (typeof window.apiCall !== 'function') return;
+      window.apiCall('markNotificationsRead', { role: 'STUDENT', userId: (window.stState && window.stState.student && window.stState.student.student_id) || 'ALL' }).then(loadNotifs).catch(function () {});
+    });
+    setTimeout(loadNotifs, 1200);
+  })();
+</script>
+
 </body>
 </html>

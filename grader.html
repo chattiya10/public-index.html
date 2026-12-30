@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Classroom Trackers — โหมดตรวจงานสไตล์ GoodNotes v3</title>
+<style>
+  :root {
+    --bg: #DDE2DA;
+    --surface: #FFFFFF;
+    --sage-50: #F4F7F3;
+    --sage-100: #E4ECE1;
+    --sage-500: #6F8F5B;
+    --forest-900: #1A2B18;
+    --ink: #172315;
+    --ink-soft: #5C6A58;
+    --line: #DFE5DD;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Thai", "Sarabun", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    user-select: none;
+  }
+
+  .grader-modal {
+    position: fixed;
+    inset: 0;
+    background: #DFE4DC;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  /* ===== TOP BAR: STUDENT-TO-STUDENT SWITCHER ===== */
+  .g-topbar {
+    height: 56px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 35;
+    flex-shrink: 0;
+  }
+  .g-left, .g-center, .g-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stu-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--sage-50);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 6px;
+  }
+  .stu-nav-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #FFFFFF;
+    color: var(--forest-900);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .stu-nav-btn:hover { background: var(--sage-100); }
+  .stu-nav-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .stu-info-pill {
+    padding: 0 6px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .stu-name { font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .stu-idx { font-size: 10px; color: var(--ink-soft); }
+
+  .g-icon-btn {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    color: var(--forest-900);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .g-icon-btn:hover { background: var(--sage-50); }
+  .g-icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  .mode-pill {
+    font-size: 10.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: var(--sage-100); color: var(--forest-900); white-space: nowrap;
+  }
+  .mode-pill.drawing { background: var(--forest-900); color: #FFFFFF; }
+
+  /* ===== MAIN WORKSPACE: PAPER + SIDE COMMENT PANEL ===== */
+  .g-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    position: relative;
+  }
+
+  .g-stage {
+    flex: 1;
+    position: relative;
+    overflow: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px 52px 132px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Image-to-Image Prev/Next Buttons RIGHT BESIDE THE WORKSHEET */
+  .img-nav-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.9);
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--forest-900);
+    box-shadow: 0 8px 22px rgba(20,34,18,0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 25;
+  }
+  .img-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .img-nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  #imgPrevBtn { left: 14px; }
+  #imgNextBtn { right: 296px; transition: right 0.24s ease; }
+  .panel-hidden #imgNextBtn { right: 14px; }
+
+  .img-page-badge {
+    position: fixed;
+    top: 66px;
+    left: 16px;
+    background: rgba(26,43,24,0.82);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    z-index: 25;
+  }
+
+  /* Worksheet Layered Paper */
+  .paper-wrap {
+    position: relative;
+    background: #FFFFFF;
+    border-radius: 14px;
+    box-shadow: 0 18px 46px rgba(26, 43, 24, 0.14);
+    overflow: hidden;
+    flex-shrink: 0;
+    transform-origin: top center;
+    transition: transform 0.15s ease;
+  }
+  #bgCanvas, #hlCanvas, #drawCanvas, #previewCanvas { display: block; }
+  /* Dedicated translucent highlighter layer -> NEVER stacks dark or hides text! */
+  #hlCanvas {
+    position: absolute;
+    inset: 0;
+    opacity: 0.32;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  #drawCanvas {
+    position: absolute;
+    inset: 0;
+  }
+  #previewCanvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  #drawCanvas.view-mode { pointer-events: none; cursor: default; }
+  #drawCanvas.draw-mode { pointer-events: auto; touch-action: none; cursor: crosshair; }
+
+  /* ===== RIGHT-SIDE COMMENT & SCORE PANEL ===== */
+  .comment-sidebar {
+    width: 280px;
+    background: #FFFFFF;
+    border-left: 1px solid var(--line);
+    padding: 16px 14px 104px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    z-index: 30;
+    transition: width 0.24s ease, padding 0.24s ease, opacity 0.2s ease;
+  }
+  .panel-hidden .comment-sidebar {
+    width: 0;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+    border-left: none;
+  }
+  .cs-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cs-box {
+    background: var(--sage-50);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .score-input-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .score-input-row input {
+    width: 78px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--forest-900);
+    outline: none;
+    font-family: inherit;
+  }
+  .cs-textarea {
+    width: 100%;
+    min-height: 124px;
+    border: 1px solid var(--line);
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 11px;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.45;
+    resize: vertical;
+    outline: none;
+    margin-top: 6px;
+    user-select: text;
+  }
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .qtag {
+    border: none;
+    background: var(--sage-100);
+    color: var(--forest-900);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-dark {
+    border: none; background: var(--forest-900); color: #FFFFFF;
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    padding: 11px 14px; border-radius: 999px; cursor: pointer; width: 100%;
+  }
+  .btn-sage {
+    border: none; background: var(--sage-500); color: #FFFFFF;
+    font-family: inherit; font-size: 12px; font-weight: 600;
+    padding: 9px 14px; border-radius: 999px; cursor: pointer; width: 100%;
+  }
+
+  /* ===== GOODNOTES / PENCILKIT UPRIGHT TRAY ===== */
+  .pk-tray-outer {
+    position: fixed;
+    left: calc(50% - 140px);
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 45;
+    transition: transform 0.28s cubic-bezier(.22,.85,.32,1), left 0.24s ease;
+  }
+  .panel-hidden .pk-tray-outer { left: 50%; }
+  .pk-tray-outer.hidden-tray { transform: translate(-50%, 108px); }
+
+  .pk-tray {
+    background: rgba(250, 251, 249, 0.95);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255,255,255,0.92);
+    border-radius: 34px;
+    box-shadow: 0 18px 42px rgba(20, 34, 18, 0.20), inset 0 1px 0 rgba(255,255,255,0.95);
+    height: 78px;
+    padding: 0 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .pk-tool {
+    position: relative; border: none; background: transparent;
+    width: 40px; height: 74px; padding: 0; cursor: pointer;
+    display: flex; align-items: flex-end; justify-content: center;
+    transform: translateY(18px);
+    transition: transform 0.22s cubic-bezier(.2,.9,.3,1.2), filter 0.2s ease;
+    filter: drop-shadow(0 2px 4px rgba(20,34,18,0.12));
+  }
+  .pk-tool:hover { transform: translateY(10px); }
+  .pk-tool.active {
+    transform: translateY(-2px);
+    filter: drop-shadow(0 8px 14px rgba(20,34,18,0.24));
+  }
+  .pk-tool svg { width: 34px; height: 82px; overflow: visible; pointer-events: none; }
+  .pk-divider { width: 1px; height: 38px; background: rgba(26,43,24,0.12); align-self: center; margin: 0 2px; }
+  .pk-side-controls { display: flex; align-items: center; gap: 7px; align-self: center; }
+
+  /* Rainbow Color Wheel + Trigger */
+  .pk-palette-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2.5px solid #FFFFFF;
+    background: conic-gradient(#D64545, #F4D35E, #5A9C57, #2E6BA8, #9B5DE5, #D64545);
+    box-shadow: 0 0 0 1.5px rgba(26,43,24,0.20), 0 3px 8px rgba(0,0,0,0.12);
+    cursor: pointer;
+  }
+  .pk-color-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2.5px solid #FFFFFF;
+    box-shadow: 0 0 0 1.5px rgba(26,43,24,0.22);
+    cursor: pointer; background: #D64545;
+  }
+  .pk-size-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(26,43,24,0.12); background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .size-dot { border-radius: 50%; background: var(--forest-900); }
+
+  .pk-toggle-pill {
+    position: fixed;
+    left: calc(50% - 140px);
+    bottom: 6px;
+    transform: translateX(-50%);
+    z-index: 44;
+    border: 1px solid rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.92);
+    color: var(--forest-900);
+    width: 48px; height: 18px; border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(20,34,18,0.14);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: bottom 0.28s cubic-bezier(.22,.85,.32,1), left 0.24s ease;
+  }
+  .panel-hidden .pk-toggle-pill { left: 50%; }
+  .pk-toggle-pill.tray-open { bottom: 98px; }
+  .pk-toggle-pill svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.24s ease; }
+  .pk-toggle-pill.tray-open svg { transform: rotate(180deg); }
+
+  /* Popovers */
+  .gn-popover {
+    position: fixed;
+    left: calc(50% - 140px);
+    bottom: 112px;
+    transform: translateX(-50%) scale(0.95);
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 22px;
+    padding: 13px 15px;
+    box-shadow: 0 16px 40px rgba(20,34,18,0.18);
+    border: 1px solid var(--line);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.16s ease;
+  }
+  .panel-hidden .gn-popover { left: 50%; }
+  .gn-popover.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1); }
+
+  .shape-grid { display: grid; grid-template-columns: repeat(4, 42px); gap: 6px; }
+  .shape-btn {
+    width: 42px; height: 42px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--sage-50); color: var(--forest-900);
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .shape-btn.active { background: var(--forest-900); color: #FFFFFF; border-color: var(--forest-900); }
+  .shape-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 28px);
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 0 0 1px rgba(26,43,24,0.18);
+    cursor: pointer;
+  }
+  .swatch.active { box-shadow: 0 0 0 2.5px var(--forest-900); transform: scale(1.08); }
+  .custom-color-label {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #FFFFFF;
+    background: conic-gradient(#D64545, #F4D35E, #5A9C57, #2E6BA8, #9B5DE5, #D64545);
+    box-shadow: 0 0 0 1px rgba(26,43,24,0.22);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    display: block;
+  }
+  .custom-color-label input {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+  .size-presets { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+  .sz-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--sage-50); display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .sz-btn.active { background: var(--sage-100); border-color: var(--sage-500); }
+  .sz-slider { width: 175px; accent-color: var(--sage-500); display: block; margin: 0 auto; }
+
+  .toast {
+    position: fixed; top: 66px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    background: var(--forest-900); color: #FFFFFF; padding: 8px 16px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 780px) {
+    .comment-sidebar {
+      position: fixed;
+      right: 0; top: 56px; bottom: 0;
+      box-shadow: -12px 0 32px rgba(20,34,18,0.18);
+    }
+    #imgNextBtn { right: 12px !important; }
+    .pk-tray-outer, .pk-toggle-pill, .gn-popover { left: 50% !important; }
+    .g-stage { padding: 16px 46px 128px; }
+    .mode-pill { display: none; }
+    .stu-info-pill { min-width: 96px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="grader-modal" id="graderModal">
+    <!-- TOP BAR: STUDENT-TO-STUDENT SWITCHER (separate from image prev/next!) -->
+    <header class="g-topbar">
+      <div class="g-left">
+        <div class="stu-switcher">
+          <button class="stu-nav-btn" onclick="switchStudent(-1)" title="นักเรียนคนก่อนหน้า">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="stu-info-pill">
+            <div class="stu-name" id="topStuName">12. ชุตินันท์ · ม.5/1</div>
+            <div class="stu-idx" id="topStuIdx">นักเรียน 1 / 3 • English</div>
+          </div>
+          <button class="stu-nav-btn" onclick="switchStudent(1)" title="นักเรียนคนถัดไป">
+            <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <span class="mode-pill" id="modePill">โหมดเลื่อนดู</span>
+      </div>
+
+      <div class="g-center">
+        <button class="g-icon-btn" onclick="undo()" title="ย้อนกลับ"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>
+        <button class="g-icon-btn" onclick="redo()" title="ทำซ้ำ"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></button>
+        <button class="g-icon-btn" onclick="changeZoom(-0.12)" title="ซูมออก"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg></button>
+        <button class="g-icon-btn" onclick="changeZoom(0.12)" title="ซูมเข้า"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg></button>
+        <button class="g-icon-btn" onclick="clearMarks()" title="ล้างเส้นหน้านี้"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
+      </div>
+
+      <div class="g-right">
+        <button class="g-icon-btn" onclick="toggleCommentPanel()" title="ซ่อน / แสดงแถบคอมเมนต์">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="g-body">
+      <!-- Image Page Counter Badge -->
+      <div class="img-page-badge" id="imgPageBadge">รูปที่ 1 / 2</div>
+
+      <!-- Image-to-Image Prev/Next Buttons RIGHT BESIDE THE WORKSHEET -->
+      <button class="img-nav-btn" id="imgPrevBtn" onclick="switchImage(-1)" title="รูปก่อนหน้าของคนนี้">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="img-nav-btn" id="imgNextBtn" onclick="switchImage(1)" title="รูปถัดไปของคนนี้">
+        <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <!-- Paper Stage -->
+      <div class="g-stage">
+        <div class="paper-wrap" id="paperWrap">
+          <canvas id="bgCanvas" width="760" height="980"></canvas>
+          <canvas id="hlCanvas" width="760" height="980"></canvas>
+          <canvas id="drawCanvas" class="view-mode" width="760" height="980"></canvas>
+          <canvas id="previewCanvas" width="760" height="980"></canvas>
+        </div>
+      </div>
+
+      <!-- RIGHT-SIDE COMMENT & SCORE PANEL -->
+      <aside class="comment-sidebar" id="commentSidebar">
+        <div class="cs-title">
+          <span>ตรวจงาน & คอมเมนต์</span>
+          <span style="font-size:11px;color:var(--ink-soft);" id="csRoom">ม.5/1</span>
+        </div>
+
+        <div class="cs-box">
+          <div style="font-size:11px;color:var(--ink-soft);font-weight:600;">คะแนนที่ได้</div>
+          <div class="score-input-row">
+            <input type="number" id="scoreInput" min="0" max="10" value="9" oninput="syncCurrentMeta()">
+            <span style="font-size:13px;font-weight:600;color:var(--ink-soft);">/ 10 คะแนน</span>
+          </div>
+        </div>
+
+        <div class="cs-box">
+          <div style="font-size:11px;color:var(--ink-soft);font-weight:600;">คอมเมนต์ถึงนักเรียน</div>
+          <textarea class="cs-textarea" id="commentInput" placeholder="พิมพ์ข้อเสนอแนะให้นักเรียน..." oninput="syncCurrentMeta()"></textarea>
+          <div class="quick-tags">
+            <button class="qtag" onclick="addQuickTag('ทำได้ดีมาก')">ทำได้ดีมาก</button>
+            <button class="qtag" onclick="addQuickTag('ลายมืออ่านง่าย')">ลายมืออ่านง่าย</button>
+            <button class="qtag" onclick="addQuickTag('ทบทวนข้อ 4 อีกนิด')">ทบทวนข้อ 4</button>
+          </div>
+        </div>
+
+        <button class="btn-dark" onclick="saveAndNext()">บันทึกและไปคนถัดไป ›</button>
+        <button class="btn-sage" onclick="saveCurrentOnly()">บันทึกเฉพาะคนนี้</button>
+      </aside>
+    </div>
+
+    <!-- Collapse / Show Tray Toggle -->
+    <button class="pk-toggle-pill tray-open" id="trayToggle" onclick="toggleTray()" title="หุบ / โผล่แถบอุปกรณ์">
+      <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+
+    <!-- REALISTIC GOODNOTES / PENCILKIT TRAY -->
+    <div class="pk-tray-outer" id="pkTrayOuter">
+      <div class="pk-tray">
+        <svg width="0" height="0" style="position:absolute">
+          <defs>
+            <linearGradient id="penBodyGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1E2B1C"/><stop offset="28%" stop-color="#4A6244"/><stop offset="52%" stop-color="#2B3D28"/><stop offset="100%" stop-color="#141F12"/>
+            </linearGradient>
+            <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#A8B0A6"/><stop offset="40%" stop-color="#F1F4F0"/><stop offset="75%" stop-color="#B9C1B6"/><stop offset="100%" stop-color="#7F887D"/>
+            </linearGradient>
+            <linearGradient id="hlBodyGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#D7BE48"/><stop offset="30%" stop-color="#FCF1A8"/><stop offset="68%" stop-color="#F0DC72"/><stop offset="100%" stop-color="#C2A72D"/>
+            </linearGradient>
+            <linearGradient id="erPinkGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#C96F73"/><stop offset="32%" stop-color="#F7B3B6"/><stop offset="72%" stop-color="#E3898D"/><stop offset="100%" stop-color="#B45E62"/>
+            </linearGradient>
+            <linearGradient id="sleeveGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#E2E5DF"/><stop offset="35%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#D6DBD3"/>
+            </linearGradient>
+            <linearGradient id="rulerGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F2F6F0"/><stop offset="100%" stop-color="#D5E0D0"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <!-- Fountain Pen -->
+        <button class="pk-tool" data-tool="pen" onclick="toggleTool('pen', this)" title="ปากกาหมึกซึม">
+          <svg viewBox="0 0 36 86">
+            <path d="M18 3 L23 20 L13 20 Z" fill="url(#metalGrad)" stroke="#7F887D" stroke-width="0.6"/>
+            <line x1="18" y1="3.5" x2="18" y2="13.5" stroke="#30382F" stroke-width="0.8"/>
+            <circle cx="18" cy="13.8" r="1.2" fill="#2A3628"/>
+            <rect id="penInkBand" x="12" y="20" width="12" height="5" rx="1" fill="#D64545"/>
+            <path d="M12.2 25 L23.8 25 L25 36 L11 36 Z" fill="url(#penBodyGrad)"/>
+            <rect x="10.8" y="36" width="14.4" height="3" rx="0.8" fill="url(#metalGrad)"/>
+            <rect x="10.5" y="39" width="15" height="48" rx="3" fill="url(#penBodyGrad)"/>
+            <rect x="13" y="40" width="2.2" height="46" rx="1" fill="#FFFFFF" opacity="0.22"/>
+          </svg>
+        </button>
+
+        <!-- Fine Ballpoint -->
+        <button class="pk-tool" data-tool="ballpoint" onclick="toggleTool('ballpoint', this)" title="ปากกาลูกลื่น">
+          <svg viewBox="0 0 36 86">
+            <path d="M18 6 L21.5 18 L14.5 18 Z" fill="url(#metalGrad)" stroke="#889086" stroke-width="0.5"/>
+            <circle cx="18" cy="5.8" r="1" fill="#D64545"/>
+            <path d="M13 18 L23 18 L24 31 L12 31 Z" fill="#F0F2EF" stroke="#CFD5CC" stroke-width="0.6"/>
+            <rect id="bpBand" x="12" y="31" width="12" height="4" fill="#D64545"/>
+            <rect x="11.5" y="35" width="13" height="52" rx="3" fill="url(#sleeveGrad)" stroke="#D4DAD1" stroke-width="0.7"/>
+            <rect x="13.5" y="36" width="2" height="50" fill="#FFFFFF" opacity="0.7"/>
+          </svg>
+        </button>
+
+        <!-- Soft Translucent Highlighter -->
+        <button class="pk-tool" data-tool="highlighter" onclick="toggleTool('highlighter', this)" title="ไฮไลต์โปร่งแสง">
+          <svg viewBox="0 0 36 86">
+            <path id="hlTipFill" d="M13 10 L23 5 L23 18 L13 18 Z" fill="#F9E57A" stroke="#CBB139" stroke-width="0.6"/>
+            <path d="M11.5 18 L24.5 18 L25.5 29 L10.5 29 Z" fill="#2E362D"/>
+            <rect x="8.5" y="29" width="19" height="58" rx="4" fill="url(#hlBodyGrad)"/>
+            <rect x="11.5" y="31" width="3.5" height="54" rx="1.5" fill="#FFFFFF" opacity="0.34"/>
+            <rect x="8.5" y="42" width="19" height="2" fill="#FFFFFF" opacity="0.45"/>
+          </svg>
+        </button>
+
+        <!-- Eraser -->
+        <button class="pk-tool" data-tool="eraser" onclick="toggleTool('eraser', this)" title="ยางลบ">
+          <svg viewBox="0 0 36 86">
+            <rect x="7" y="13" width="22" height="24" rx="5" fill="url(#erPinkGrad)"/>
+            <rect x="10" y="16" width="4" height="17" rx="2" fill="#FFFFFF" opacity="0.28"/>
+            <rect x="6.5" y="33" width="23" height="54" rx="3" fill="url(#sleeveGrad)" stroke="#CBD1C8" stroke-width="0.7"/>
+            <line x1="6.8" y1="39" x2="29.2" y2="39" stroke="#6F8F5B" stroke-width="2.5"/>
+          </svg>
+        </button>
+
+        <!-- Shape Ruler -->
+        <button class="pk-tool" data-tool="shape" onclick="toggleTool('shape', this)" title="รูปทรงเรขาคณิต">
+          <svg viewBox="0 0 36 86">
+            <path d="M5 84 L5 18 L31 84 Z" fill="url(#rulerGrad)" stroke="#5C7451" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M10 74 L10 42 L22.5 74 Z" fill="#FFFFFF" stroke="#859B7B" stroke-width="0.9"/>
+            <line x1="5" y1="28" x2="8.5" y2="28" stroke="#5C7451" stroke-width="0.9"/>
+            <line x1="5" y1="38" x2="9.5" y2="38" stroke="#5C7451" stroke-width="0.9"/>
+            <line x1="5" y1="48" x2="8.5" y2="48" stroke="#5C7451" stroke-width="0.9"/>
+            <line x1="5" y1="58" x2="9.5" y2="58" stroke="#5C7451" stroke-width="0.9"/>
+            <line x1="5" y1="68" x2="8.5" y2="68" stroke="#5C7451" stroke-width="0.9"/>
+          </svg>
+        </button>
+
+        <div class="pk-divider"></div>
+
+        <!-- Palette & Active Color & Size -->
+        <div class="pk-side-controls">
+          <button class="pk-color-btn" id="colorTrigger" onclick="togglePopover('stylePop')" title="สีปัจจุบัน"></button>
+          <button class="pk-palette-btn" onclick="togglePopover('stylePop')" title="จานสีทั้งหมด"></button>
+          <button class="pk-size-btn" onclick="togglePopover('stylePop')" title="ขนาดเส้น">
+            <span class="size-dot" id="sizeDot" style="width:7px;height:7px;"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shapes Popover -->
+    <div class="gn-popover" id="shapePop">
+      <div class="shape-grid">
+        <button class="shape-btn active" data-shape="line" onclick="pickShape('line', this)"><svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/></svg></button>
+        <button class="shape-btn" data-shape="arrow" onclick="pickShape('arrow', this)"><svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/><polyline points="11 4 20 4 20 13"/></svg></button>
+        <button class="shape-btn" data-shape="circle" onclick="pickShape('circle', this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
+        <button class="shape-btn" data-shape="rect" onclick="pickShape('rect', this)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></button>
+        <button class="shape-btn" data-shape="triangle" onclick="pickShape('triangle', this)"><svg viewBox="0 0 24 24"><polygon points="12 4 21 19 3 19"/></svg></button>
+        <button class="shape-btn" data-shape="check" onclick="pickShape('check', this)"><svg viewBox="0 0 24 24"><polyline points="4 13 9.5 18.5 20 6"/></svg></button>
+        <button class="shape-btn" data-shape="cross" onclick="pickShape('cross', this)"><svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+        <button class="shape-btn" data-shape="underline" onclick="pickShape('underline', this)"><svg viewBox="0 0 24 24"><line x1="3" y1="16" x2="21" y2="16"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Full Color Palette & Size Popover -->
+    <div class="gn-popover" id="stylePop">
+      <div class="swatch-grid">
+        <button class="swatch active" style="background:#D64545" onclick="pickColor('#D64545', this)"></button>
+        <button class="swatch" style="background:#E67E22" onclick="pickColor('#E67E22', this)"></button>
+        <button class="swatch" style="background:#F7DC6F" onclick="pickColor('#F7DC6F', this)"></button>
+        <button class="swatch" style="background:#58B368" onclick="pickColor('#58B368', this)"></button>
+        <button class="swatch" style="background:#2E6BA8" onclick="pickColor('#2E6BA8', this)"></button>
+        <button class="swatch" style="background:#8E6CEF" onclick="pickColor('#8E6CEF', this)"></button>
+        <button class="swatch" style="background:#F29CB8" onclick="pickColor('#F29CB8', this)"></button>
+        <button class="swatch" style="background:#6F8F5B" onclick="pickColor('#6F8F5B', this)"></button>
+        <button class="swatch" style="background:#1A2B18" onclick="pickColor('#1A2B18', this)"></button>
+        <label class="custom-color-label" title="เลือกสีเองจากจานสี">
+          <input type="color" value="#D64545" oninput="pickColor(this.value, null)">
+        </label>
+      </div>
+      <div class="size-presets">
+        <button class="sz-btn" data-sz="2" onclick="pickSize(2)"><span style="width:4px;height:4px;border-radius:50%;background:#1A2B18;"></span></button>
+        <button class="sz-btn active" data-sz="4" onclick="pickSize(4)"><span style="width:8px;height:8px;border-radius:50%;background:#1A2B18;"></span></button>
+        <button class="sz-btn" data-sz="8" onclick="pickSize(8)"><span style="width:12px;height:12px;border-radius:50%;background:#1A2B18;"></span></button>
+        <button class="sz-btn" data-sz="16" onclick="pickSize(16)"><span style="width:17px;height:17px;border-radius:50%;background:#1A2B18;"></span></button>
+      </div>
+      <input type="range" class="sz-slider" id="szSlider" min="1" max="28" value="4" oninput="pickSize(Number(this.value))">
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+const bgCanvas = document.getElementById('bgCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+const hlCanvas = document.getElementById('hlCanvas');
+const hlCtx = hlCanvas.getContext('2d');
+const drawCanvas = document.getElementById('drawCanvas');
+const ctx = drawCanvas.getContext('2d');
+const previewCanvas = document.getElementById('previewCanvas');
+const pCtx = previewCanvas.getContext('2d');
+const paperWrap = document.getElementById('paperWrap');
+const modePill = document.getElementById('modePill');
+
+/* Sample multi-student, multi-image dataset */
+const submissions = [
+  {
+    id: 's1', name: '12. ชุตินันท์ · ม.5/1', room: 'ม.5/1', score: 8,
+    comment: 'ตอบครบทั้ง 2 หน้า ลายมืออ่านง่าย',
+    pages: [
+      { title: 'Worksheet 1/2: Present Continuous', tint: '#E4ECE1', answers: ['is reading', 'are playing', 'am studying', 'is watching', 'is cooking', 'are listening'] },
+      { title: 'Worksheet 2/2: Negative & Question', tint: '#EAF0F6', answers: ['are not sleeping', 'Are / doing', 'is not raining', 'Is / coming', 'are writing', 'am eating'] }
+    ],
+    drawData: {}, hlData: {}
+  },
+  {
+    id: 's2', name: '13. ฉัตรติยา · ม.5/1', room: 'ม.5/1', score: 9,
+    comment: 'เก่งมาก! ระวังข้อ 4 ใช้ are นะ',
+    pages: [
+      { title: 'Worksheet 1/2: Present Continuous', tint: '#F6F0E4', answers: ['is reading', 'are playing', 'am studying', 'are watching', 'is cooking', 'are listening'] },
+      { title: 'Worksheet 2/2: Short Paragraphs', tint: '#EFEAF6', answers: ['She is reading now.', 'They are running.', 'I am learning English.', 'We are working.', 'He is drawing.', 'It is sleeping.'] }
+    ],
+    drawData: {}, hlData: {}
+  },
+  {
+    id: 's3', name: '67. ใบตวย · ม.5/1', room: 'ม.5/1', score: 10,
+    comment: 'ส่งครบถูกต้องทั้งหมดครับ',
+    pages: [
+      { title: 'Worksheet 1/1: Final Check', tint: '#E4ECE1', answers: ['is reading', 'are playing', 'am studying', 'are watching', 'is cooking', 'are listening'] }
+    ],
+    drawData: {}, hlData: {}
+  }
+];
+
+let stuIdx = 0;
+let imgIdx = 0;
+let currentTool = null; // Safe read/scroll mode by default!
+let currentShape = 'line';
+let currentColor = '#D64545';
+let currentSize = 4;
+let zoom = 1;
+let isDrawing = false;
+let startX = 0, startY = 0;
+let history = [];
+let redoStack = [];
+
+function pageKey() { return `${stuIdx}_${imgIdx}`; }
+
+function saveCanvasState() {
+  const s = submissions[stuIdx];
+  s.drawData[imgIdx] = drawCanvas.toDataURL();
+  s.hlData[imgIdx] = hlCanvas.toDataURL();
+}
+
+function restoreCanvasState() {
+  ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  hlCtx.clearRect(0, 0, hlCanvas.width, hlCanvas.height);
+  const s = submissions[stuIdx];
+  if (s.drawData[imgIdx]) {
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0);
+    img.src = s.drawData[imgIdx];
+  }
+  if (s.hlData[imgIdx]) {
+    const hImg = new Image();
+    hImg.onload = () => hlCtx.drawImage(hImg, 0, 0);
+    hImg.src = s.hlData[imgIdx];
+  }
+}
+
+function renderWorksheet() {
+  const s = submissions[stuIdx];
+  const p = s.pages[imgIdx];
+  bgCtx.fillStyle = '#FFFFFF';
+  bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+  bgCtx.fillStyle = p.tint;
+  bgCtx.fillRect(0, 0, bgCanvas.width, 90);
+  bgCtx.fillStyle = '#1A2B18';
+  bgCtx.font = 'bold 25px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+  bgCtx.fillText(p.title, 44, 46);
+  bgCtx.fillStyle = '#556850';
+  bgCtx.font = '15.5px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+  bgCtx.fillText(`${s.name}   •   รูปที่ ${imgIdx + 1} / ${s.pages.length}`, 44, 72);
+
+  let y = 165;
+  p.answers.forEach((ans, i) => {
+    bgCtx.fillStyle = '#263024';
+    bgCtx.font = '19px -apple-system, BlinkMacSystemFont, sans-serif';
+    bgCtx.fillText(`${i + 1}. Fill in the correct present continuous form:`, 48, y);
+    bgCtx.strokeStyle = '#E5EAE3';
+    bgCtx.lineWidth = 1.2;
+    bgCtx.beginPath();
+    bgCtx.moveTo(48, y + 40);
+    bgCtx.lineTo(712, y + 40);
+    bgCtx.stroke();
+    bgCtx.fillStyle = '#285291';
+    bgCtx.font = 'italic 22px Georgia, serif';
+    bgCtx.fillText('→  ' + ans, 80, y + 32);
+    y += 120;
+  });
+
+  bgCtx.fillStyle = '#849080';
+  bgCtx.font = '13.5px -apple-system, BlinkMacSystemFont, sans-serif';
+  bgCtx.fillText('Classroom Trackers • ไฮไลต์เป็นเลเยอร์โปร่งแสงแยกต่างหาก ทับหลายรอบก็ยังอ่านตัวหนังสือชัด', 44, 946);
+
+  document.getElementById('topStuName').textContent = s.name;
+  document.getElementById('topStuIdx').textContent = `นักเรียน ${stuIdx + 1} / ${submissions.length} • English`;
+  document.getElementById('csRoom').textContent = s.room;
+  document.getElementById('scoreInput').value = s.score;
+  document.getElementById('commentInput').value = s.comment;
+  document.getElementById('imgPageBadge').textContent = `รูปที่ ${imgIdx + 1} / ${s.pages.length}`;
+  document.getElementById('imgPrevBtn').disabled = imgIdx <= 0;
+  document.getElementById('imgNextBtn').disabled = imgIdx >= s.pages.length - 1;
+
+  restoreCanvasState();
+  history = [];
+  redoStack = [];
+}
+
+function switchStudent(delta) {
+  saveCanvasState();
+  stuIdx = (stuIdx + delta + submissions.length) % submissions.length;
+  imgIdx = 0;
+  renderWorksheet();
+  showToast(`สลับไปตรวจ ${submissions[stuIdx].name}`);
+}
+
+function switchImage(delta) {
+  const s = submissions[stuIdx];
+  const next = imgIdx + delta;
+  if (next < 0 || next >= s.pages.length) return;
+  saveCanvasState();
+  imgIdx = next;
+  renderWorksheet();
+}
+
+function syncCurrentMeta() {
+  submissions[stuIdx].score = Number(document.getElementById('scoreInput').value || 0);
+  submissions[stuIdx].comment = document.getElementById('commentInput').value;
+}
+
+function addQuickTag(txt) {
+  const el = document.getElementById('commentInput');
+  el.value = el.value ? el.value + ' • ' + txt : txt;
+  syncCurrentMeta();
+}
+
+function saveCurrentOnly() {
+  saveCanvasState();
+  syncCurrentMeta();
+  showToast(`บันทึกผลตรวจ ${submissions[stuIdx].name} (${submissions[stuIdx].score}/10)`);
+}
+
+function saveAndNext() {
+  saveCurrentOnly();
+  setTimeout(() => switchStudent(1), 280);
+}
+
+function fitInitialZoom() {
+  const avail = window.innerWidth <= 780 ? window.innerWidth - 96 : window.innerWidth - 410;
+  zoom = Math.min(0.9, Math.max(0.42, Number((avail / 760).toFixed(2))));
+  applyZoom();
+}
+
+function applyZoom() {
+  paperWrap.style.transform = `scale(${zoom})`;
+  paperWrap.style.marginBottom = `${(zoom - 1) * 980}px`;
+}
+
+function changeZoom(delta) {
+  zoom = Math.min(2.0, Math.max(0.38, Number((zoom + delta).toFixed(2))));
+  applyZoom();
+}
+
+function syncCanvasMode() {
+  const drawing = currentTool !== null;
+  drawCanvas.classList.toggle('draw-mode', drawing);
+  drawCanvas.classList.toggle('view-mode', !drawing);
+  modePill.classList.toggle('drawing', drawing);
+  modePill.textContent = drawing ? 'กำลังวาด (แตะซ้ำเพื่อวาง)' : 'โหมดเลื่อนดู';
+}
+
+function toggleTool(tool, btn) {
+  if (currentTool === tool) {
+    currentTool = null;
+    btn.classList.remove('active');
+    closePopovers();
+    syncCanvasMode();
+    return;
+  }
+  currentTool = tool;
+  document.querySelectorAll('.pk-tool').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  closePopovers();
+  if (tool === 'shape') document.getElementById('shapePop').classList.add('open');
+  syncCanvasMode();
+}
+
+function pickShape(shape, btn) {
+  currentShape = shape;
+  currentTool = 'shape';
+  document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  closePopovers();
+  syncCanvasMode();
+}
+
+function pickColor(hex, btn) {
+  currentColor = hex;
+  document.getElementById('colorTrigger').style.background = hex;
+  document.getElementById('penInkBand').setAttribute('fill', hex);
+  document.getElementById('bpBand').setAttribute('fill', hex);
+  document.getElementById('hlTipFill').setAttribute('fill', hex);
+  document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+function pickSize(sz) {
+  currentSize = sz;
+  document.getElementById('szSlider').value = sz;
+  const d = Math.min(20, Math.max(4, sz + 3));
+  const dot = document.getElementById('sizeDot');
+  dot.style.width = d + 'px';
+  dot.style.height = d + 'px';
+  document.querySelectorAll('.sz-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sz) === sz));
+}
+
+function togglePopover(id) {
+  const el = document.getElementById(id);
+  const wasOpen = el.classList.contains('open');
+  closePopovers();
+  if (!wasOpen) el.classList.add('open');
+}
+
+function closePopovers() {
+  document.querySelectorAll('.gn-popover').forEach(p => p.classList.remove('open'));
+}
+
+function toggleTray() {
+  closePopovers();
+  const outer = document.getElementById('pkTrayOuter');
+  const pill = document.getElementById('trayToggle');
+  pill.classList.toggle('tray-open', !outer.classList.toggle('hidden-tray'));
+}
+
+function toggleCommentPanel() {
+  document.getElementById('graderModal').classList.toggle('panel-hidden');
+  setTimeout(fitInitialZoom, 240);
+}
+
+function pushHistory() {
+  history.push({ d: drawCanvas.toDataURL(), h: hlCanvas.toDataURL() });
+  if (history.length > 30) history.shift();
+  redoStack = [];
+}
+
+function applySnapshot(snap) {
+  ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  hlCtx.clearRect(0, 0, hlCanvas.width, hlCanvas.height);
+  const i1 = new Image(); i1.onload = () => ctx.drawImage(i1, 0, 0); i1.src = snap.d;
+  const i2 = new Image(); i2.onload = () => hlCtx.drawImage(i2, 0, 0); i2.src = snap.h;
+}
+
+function undo() {
+  if (!history.length) return;
+  redoStack.push({ d: drawCanvas.toDataURL(), h: hlCanvas.toDataURL() });
+  applySnapshot(history.pop());
+}
+
+function redo() {
+  if (!redoStack.length) return;
+  history.push({ d: drawCanvas.toDataURL(), h: hlCanvas.toDataURL() });
+  applySnapshot(redoStack.pop());
+}
+
+function clearMarks() {
+  pushHistory();
+  ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+  hlCtx.clearRect(0, 0, hlCanvas.width, hlCanvas.height);
+  saveCanvasState();
+  showToast('ล้างเส้นตรวจหน้านี้แล้ว');
+}
+
+function getPos(e) {
+  const rect = drawCanvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (drawCanvas.width / rect.width),
+    y: (e.clientY - rect.top) * (drawCanvas.height / rect.height)
+  };
+}
+
+function drawShape(targetCtx, shape, x1, y1, x2, y2, color, size) {
+  targetCtx.save();
+  targetCtx.strokeStyle = color;
+  targetCtx.lineWidth = size;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+  targetCtx.beginPath();
+  if (shape === 'line') { targetCtx.moveTo(x1, y1); targetCtx.lineTo(x2, y2); }
+  else if (shape === 'underline') { targetCtx.moveTo(x1, y1); targetCtx.lineTo(x2, y1); }
+  else if (shape === 'arrow') {
+    targetCtx.moveTo(x1, y1); targetCtx.lineTo(x2, y2);
+    const a = Math.atan2(y2 - y1, x2 - x1), h = Math.max(12, size * 3.4);
+    targetCtx.moveTo(x2, y2); targetCtx.lineTo(x2 - h * Math.cos(a - Math.PI / 6), y2 - h * Math.sin(a - Math.PI / 6));
+    targetCtx.moveTo(x2, y2); targetCtx.lineTo(x2 - h * Math.cos(a + Math.PI / 6), y2 - h * Math.sin(a + Math.PI / 6));
+  } else if (shape === 'circle') {
+    targetCtx.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 0, Math.PI * 2);
+  } else if (shape === 'rect') {
+    targetCtx.rect(x1, y1, x2 - x1, y2 - y1);
+  } else if (shape === 'triangle') {
+    targetCtx.moveTo((x1 + x2) / 2, y1); targetCtx.lineTo(x2, y2); targetCtx.lineTo(x1, y2); targetCtx.closePath();
+  } else if (shape === 'check') {
+    const w = Math.max(24, Math.abs(x2 - x1)), h = Math.max(18, Math.abs(y2 - y1));
+    targetCtx.moveTo(x1, y1 + h * 0.55); targetCtx.lineTo(x1 + w * 0.35, y1 + h); targetCtx.lineTo(x1 + w, y1);
+  } else if (shape === 'cross') {
+    targetCtx.moveTo(x1, y1); targetCtx.lineTo(x2, y2); targetCtx.moveTo(x2, y1); targetCtx.lineTo(x1, y2);
+  }
+  targetCtx.stroke();
+  targetCtx.restore();
+}
+
+drawCanvas.addEventListener('pointerdown', (e) => {
+  if (!currentTool) return;
+  closePopovers();
+  drawCanvas.setPointerCapture(e.pointerId);
+  const p = getPos(e);
+  isDrawing = true;
+  startX = p.x; startY = p.y;
+  pushHistory();
+
+  if (currentTool === 'highlighter') {
+    /* Draw solid color onto separate hlCanvas (CSS opacity:0.32 + multiply keeps text super crisp!) */
+    hlCtx.save();
+    hlCtx.lineCap = 'butt';
+    hlCtx.lineJoin = 'round';
+    hlCtx.globalCompositeOperation = 'source-over';
+    hlCtx.strokeStyle = currentColor === '#D64545' ? '#F7DC6F' : currentColor;
+    hlCtx.lineWidth = Math.max(18, currentSize * 3.8);
+    hlCtx.beginPath();
+    hlCtx.moveTo(p.x, p.y);
+  } else if (currentTool === 'eraser') {
+    ctx.save(); hlCtx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    hlCtx.globalCompositeOperation = 'destination-out';
+    ctx.lineCap = hlCtx.lineCap = 'round';
+    ctx.lineWidth = hlCtx.lineWidth = Math.max(16, currentSize * 3.8);
+    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    hlCtx.beginPath(); hlCtx.moveTo(p.x, p.y);
+  } else if (currentTool !== 'shape') {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = currentTool === 'ballpoint' ? Math.max(1.5, currentSize * 0.55) : currentSize;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+});
+
+drawCanvas.addEventListener('pointermove', (e) => {
+  if (!isDrawing || !currentTool) return;
+  const p = getPos(e);
+  if (currentTool === 'shape') {
+    pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+    drawShape(pCtx, currentShape, startX, startY, p.x, p.y, currentColor, currentSize);
+  } else if (currentTool === 'highlighter') {
+    hlCtx.lineTo(p.x, p.y);
+    hlCtx.stroke();
+  } else if (currentTool === 'eraser') {
+    ctx.lineTo(p.x, p.y); ctx.stroke();
+    hlCtx.lineTo(p.x, p.y); hlCtx.stroke();
+  } else {
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+});
+
+drawCanvas.addEventListener('pointerup', (e) => {
+  if (!isDrawing) return;
+  isDrawing = false;
+  const p = getPos(e);
+  if (currentTool === 'shape') {
+    pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+    drawShape(ctx, currentShape, startX, startY, p.x, p.y, currentColor, currentSize);
+  } else if (currentTool === 'highlighter') {
+    hlCtx.restore();
+  } else if (currentTool === 'eraser') {
+    ctx.restore(); hlCtx.restore();
+  } else {
+    ctx.restore();
+  }
+  saveCanvasState();
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+renderWorksheet();
+fitInitialZoom();
+syncCanvasMode();
+window.addEventListener('resize', fitInitialZoom);
+</script>
+
+<script>
+  (function () {
+    window.addEventListener('message', function (ev) {
+      var msg = ev.data || {};
+      if (msg.type === 'CT_GRADER_INIT' && Array.isArray(msg.students) && msg.students.length) {
+        window.__ctGraderStudents = msg.students;
+        window.__ctGraderAssign = msg.assignment || null;
+        window.__ctGraderIdx = Math.max(0, Math.min(msg.startIndex || 0, msg.students.length - 1));
+        var titleEl = document.querySelector('.top-title, .assign-title, #assignTitle');
+        if (titleEl && msg.assignment && msg.assignment.title) titleEl.textContent = msg.assignment.title;
+        var stCount = document.getElementById('studentCounter');
+        var cur = msg.students[window.__ctGraderIdx];
+        if (stCount) stCount.textContent = (cur.displayName || cur.student_name || 'นักเรียน') + ' (' + (window.__ctGraderIdx + 1) + '/' + msg.students.length + ')';
+        var cmtEl = document.getElementById('commentInput');
+        if (cmtEl) cmtEl.value = cur.teacherComment || cur.teacher_comment || '';
+        var scEl = document.getElementById('scoreInput');
+        if (scEl) scEl.value = (cur.score !== undefined && cur.score !== null) ? cur.score : '';
+      }
+    });
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('#btnSaveGrade, [data-action="save-grade"], .btn-save') : null;
+      if (!t || !window.parent || window.parent === window) return;
+      var scEl = document.getElementById('scoreInput');
+      var cmtEl = document.getElementById('commentInput');
+      var list = window.__ctGraderStudents || [];
+      var cur = list[window.__ctGraderIdx || 0] || {};
+      window.parent.postMessage({
+        type: 'CT_GRADER_SAVE',
+        student: cur,
+        score: scEl ? scEl.value : '',
+        comment: cmtEl ? cmtEl.value : '',
+        assignment: window.__ctGraderAssign || null,
+      }, '*');
+    });
+    document.addEventListener('click', function (ev) {
+      var closeBtn = ev.target && ev.target.closest ? ev.target.closest('.btn-close, #btnClose, [data-action="close"]') : null;
+      if (closeBtn && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'CT_GRADER_CLOSE' }, '*');
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
