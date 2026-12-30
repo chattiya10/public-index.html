@@ -4486,7 +4486,7 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
     w.id = 'emBentoWidget';
     w.innerHTML =
       '<div class="em-bw-profile">' +
-        '<div class="em-bw-avatar" id="emBwAvatar">นร</div>' +
+        '<div class="em-bw-avatar" id="emBwAvatar" aria-label="นักเรียน"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5L12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-4.5"/><path d="M22 9.5V15"/></svg></div>' +
         '<div>' +
           '<div class="em-bw-name" id="emBwName">นักเรียน</div>' +
           '<div class="em-bw-meta" id="emBwMeta">กำลังโหลดข้อมูล...</div>' +
@@ -4524,7 +4524,7 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
       var graded = valOf('kpiGraded') || '0';
       var pending = valOf('kpiPending') || '0';
 
-      document.getElementById('emBwAvatar').textContent = initials(name);
+      // Keep Student B icon inside #emBwAvatar (do not overwrite with initials)
       document.getElementById('emBwName').textContent = name;
       var line1 = [room, no ? ('เลขที่ ' + no) : ''].filter(Boolean).join(' • ');
       var meta = [line1, school].filter(Boolean).join('\n');
