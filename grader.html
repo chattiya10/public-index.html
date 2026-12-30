@@ -376,23 +376,23 @@
   /* Popovers */
   .gn-popover {
     position: fixed;
-    left: calc(50% - 140px);
-    bottom: 112px;
-    transform: translateX(-50%) scale(0.95);
-    background: rgba(255,255,255,0.98);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    left: 50%;
+    bottom: 108px;
+    transform: translateX(-50%) scale(0.96);
+    background: #FFFFFF;
     border-radius: 22px;
     padding: 13px 15px;
-    box-shadow: 0 16px 40px rgba(20,34,18,0.18);
-    border: 1px solid var(--line);
-    z-index: 120;
-    opacity: 0;
-    pointer-events: none;
-    transition: all 0.16s ease;
+    box-shadow: 0 18px 46px rgba(20,34,18,0.26);
+    border: 1.5px solid rgba(26,43,24,0.14);
+    z-index: 9999;
+    display: none;
+    pointer-events: auto;
+    touch-action: manipulation;
   }
-  .panel-hidden .gn-popover { left: 50%; }
-  .gn-popover.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1); }
+  .gn-popover.open {
+    display: block;
+    transform: translateX(-50%) scale(1);
+  }
 
   .shape-grid { display: grid; grid-template-columns: repeat(4, 42px); gap: 6px; }
   .shape-btn {
@@ -417,18 +417,37 @@
     cursor: pointer;
   }
   .swatch.active { box-shadow: 0 0 0 2.5px var(--forest-900); transform: scale(1.08); }
-  .custom-color-label {
-    width: 28px; height: 28px; border-radius: 50%;
-    border: 2px solid #FFFFFF;
-    background: conic-gradient(#D64545, #F4D35E, #5A9C57, #2E6BA8, #9B5DE5, #D64545);
-    box-shadow: 0 0 0 1px rgba(26,43,24,0.22);
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    display: block;
+  .custom-color-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    margin-bottom: 10px;
+    background: var(--sage-50, #F4F7F3);
+    border: 1px solid rgba(26,43,24,0.12);
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--forest-900, #1A2B18);
   }
-  .custom-color-label input {
-    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  .custom-color-native {
+    width: 40px;
+    height: 28px;
+    padding: 2px;
+    border: 1px solid rgba(26,43,24,0.22);
+    border-radius: 8px;
+    background: #FFFFFF;
+    cursor: pointer;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    -webkit-appearance: auto;
+    appearance: auto;
+  }
+  .swatch-grid button.swatch {
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
   .size-presets { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
   .sz-btn {
@@ -457,6 +476,20 @@
     .mode-pill { display: none; }
     .stu-info-pill { min-width: 96px; }
   }
+  .ct-ver-bar {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 36; display: none; gap: 6px; align-items: center;
+    background: rgba(255,255,255,0.96); border: 1px solid var(--line);
+    border-radius: 999px; padding: 4px 6px; box-shadow: 0 6px 18px rgba(20,34,18,0.12);
+    max-width: calc(100% - 24px); overflow-x: auto;
+  }
+  .ct-ver-bar.show { display: flex; }
+  .ct-ver-pill {
+    border: none; background: transparent; color: var(--ink-soft);
+    font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ct-ver-pill.active { background: var(--forest-900); color: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -508,6 +541,7 @@
       </button>
 
       <!-- Paper Stage -->
+      <div class="ct-ver-bar" id="ctVerBar"></div>
       <div class="g-stage">
         <div class="paper-wrap" id="paperWrap">
           <canvas id="bgCanvas" width="760" height="980"></canvas>
@@ -642,52 +676,62 @@
 
         <!-- Palette & Active Color & Size -->
         <div class="pk-side-controls">
-          <button type="button" class="pk-color-btn" id="colorTrigger" onclick="event.stopPropagation(); togglePopover('stylePop')" title="สีปัจจุบัน"></button>
-          <button type="button" class="pk-palette-btn" onclick="event.stopPropagation(); togglePopover('stylePop')" title="จานสีทั้งหมด"></button>
-          <button type="button" class="pk-size-btn" onclick="event.stopPropagation(); togglePopover('stylePop')" title="ขนาดเส้น">
+          <button type="button" class="pk-color-btn" id="colorTrigger" onclick="event.stopPropagation(); ctTogglePopover('stylePop')" title="สีปัจจุบัน"></button>
+          <button type="button" class="pk-palette-btn" onclick="event.stopPropagation(); ctTogglePopover('stylePop')" title="จานสีทั้งหมด"></button>
+          <button type="button" class="pk-size-btn" onclick="event.stopPropagation(); ctTogglePopover('stylePop')" title="ขนาดเส้น">
             <span class="size-dot" id="sizeDot" style="width:7px;height:7px;"></span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Shapes Popover -->
-    <div class="gn-popover" id="shapePop">
-      <div class="shape-grid">
-        <button class="shape-btn active" data-shape="line" onclick="pickShape('line', this)"><svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/></svg></button>
-        <button class="shape-btn" data-shape="arrow" onclick="pickShape('arrow', this)"><svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/><polyline points="11 4 20 4 20 13"/></svg></button>
-        <button class="shape-btn" data-shape="circle" onclick="pickShape('circle', this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
-        <button class="shape-btn" data-shape="rect" onclick="pickShape('rect', this)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></button>
-        <button class="shape-btn" data-shape="triangle" onclick="pickShape('triangle', this)"><svg viewBox="0 0 24 24"><polygon points="12 4 21 19 3 19"/></svg></button>
-        <button class="shape-btn" data-shape="check" onclick="pickShape('check', this)"><svg viewBox="0 0 24 24"><polyline points="4 13 9.5 18.5 20 6"/></svg></button>
-        <button class="shape-btn" data-shape="cross" onclick="pickShape('cross', this)"><svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
-        <button class="shape-btn" data-shape="underline" onclick="pickShape('underline', this)"><svg viewBox="0 0 24 24"><line x1="3" y1="16" x2="21" y2="16"/></svg></button>
-      </div>
-    </div>
 
-    <!-- Full Color Palette & Size Popover -->
-    <div class="gn-popover" id="stylePop">
-      <div class="swatch-grid">
-        <button class="swatch active" style="background:#D64545" onclick="pickColor('#D64545', this)"></button>
-        <button class="swatch" style="background:#E67E22" onclick="pickColor('#E67E22', this)"></button>
-        <button class="swatch" style="background:#F7DC6F" onclick="pickColor('#F7DC6F', this)"></button>
-        <button class="swatch" style="background:#58B368" onclick="pickColor('#58B368', this)"></button>
-        <button class="swatch" style="background:#2E6BA8" onclick="pickColor('#2E6BA8', this)"></button>
-        <button class="swatch" style="background:#8E6CEF" onclick="pickColor('#8E6CEF', this)"></button>
-        <button class="swatch" style="background:#F29CB8" onclick="pickColor('#F29CB8', this)"></button>
-        <button class="swatch" style="background:#6F8F5B" onclick="pickColor('#6F8F5B', this)"></button>
-        <button class="swatch" style="background:#1A2B18" onclick="pickColor('#1A2B18', this)"></button>
-        <button type="button" class="custom-color-label" title="เลือกสีเองจากจานสี" onclick="document.getElementById('customColorInput')?.click()"></button>
-        <input type="color" id="customColorInput" value="#D64545" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;" oninput="pickColor(this.value, null)" onchange="pickColor(this.value, null)">
-      </div>
-      <div class="size-presets">
-        <button class="sz-btn" data-sz="2" onclick="pickSize(2)"><span style="width:4px;height:4px;border-radius:50%;background:#1A2B18;"></span></button>
-        <button class="sz-btn active" data-sz="4" onclick="pickSize(4)"><span style="width:8px;height:8px;border-radius:50%;background:#1A2B18;"></span></button>
-        <button class="sz-btn" data-sz="8" onclick="pickSize(8)"><span style="width:12px;height:12px;border-radius:50%;background:#1A2B18;"></span></button>
-        <button class="sz-btn" data-sz="16" onclick="pickSize(16)"><span style="width:17px;height:17px;border-radius:50%;background:#1A2B18;"></span></button>
-      </div>
-      <input type="range" class="sz-slider" id="szSlider" min="1" max="28" value="4" oninput="pickSize(Number(this.value))">
+  </div>
+
+  <!-- Shapes Popover (direct body child for clean stacking) -->
+  <div class="gn-popover" id="shapePop" onclick="event.stopPropagation()">
+    <div class="shape-grid">
+      <button type="button" class="shape-btn active" data-shape="line" onclick="event.stopPropagation(); pickShape('line', this)"><svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/></svg></button>
+      <button type="button" class="shape-btn" data-shape="arrow" onclick="event.stopPropagation(); pickShape('arrow', this)"><svg viewBox="0 0 24 24"><line x1="4" y1="20" x2="20" y2="4"/><polyline points="11 4 20 4 20 13"/></svg></button>
+      <button type="button" class="shape-btn" data-shape="circle" onclick="event.stopPropagation(); pickShape('circle', this)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></button>
+      <button type="button" class="shape-btn" data-shape="rect" onclick="event.stopPropagation(); pickShape('rect', this)"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></button>
+      <button type="button" class="shape-btn" data-shape="triangle" onclick="event.stopPropagation(); pickShape('triangle', this)"><svg viewBox="0 0 24 24"><polygon points="12 4 21 19 3 19"/></svg></button>
+      <button type="button" class="shape-btn" data-shape="check" onclick="event.stopPropagation(); pickShape('check', this)"><svg viewBox="0 0 24 24"><polyline points="4 13 9.5 18.5 20 6"/></svg></button>
+      <button type="button" class="shape-btn" data-shape="cross" onclick="event.stopPropagation(); pickShape('cross', this)"><svg viewBox="0 0 24 24"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
+      <button type="button" class="shape-btn" data-shape="underline" onclick="event.stopPropagation(); pickShape('underline', this)"><svg viewBox="0 0 24 24"><line x1="3" y1="16" x2="21" y2="16"/></svg></button>
     </div>
+  </div>
+
+  <!-- Full Color Palette & Size Popover (direct body child for clean stacking) -->
+  <div class="gn-popover" id="stylePop" onclick="event.stopPropagation()">
+    <div class="swatch-grid">
+      <button type="button" class="swatch active" style="background:#D64545" title="แดง" onclick="event.stopPropagation(); pickColor('#D64545', this)"></button>
+      <button type="button" class="swatch" style="background:#C0392B" title="แดงเข้ม" onclick="event.stopPropagation(); pickColor('#C0392B', this)"></button>
+      <button type="button" class="swatch" style="background:#E67E22" title="ส้ม" onclick="event.stopPropagation(); pickColor('#E67E22', this)"></button>
+      <button type="button" class="swatch" style="background:#F7DC6F" title="เหลือง" onclick="event.stopPropagation(); pickColor('#F7DC6F', this)"></button>
+      <button type="button" class="swatch" style="background:#F1C40F" title="เหลืองเข้ม" onclick="event.stopPropagation(); pickColor('#F1C40F', this)"></button>
+      <button type="button" class="swatch" style="background:#58B368" title="เขียวสด" onclick="event.stopPropagation(); pickColor('#58B368', this)"></button>
+      <button type="button" class="swatch" style="background:#6F8F5B" title="เขียวพาสเทล" onclick="event.stopPropagation(); pickColor('#6F8F5B', this)"></button>
+      <button type="button" class="swatch" style="background:#1ABC9C" title="เขียวน้ำทะเล" onclick="event.stopPropagation(); pickColor('#1ABC9C', this)"></button>
+      <button type="button" class="swatch" style="background:#2E6BA8" title="น้ำเงิน" onclick="event.stopPropagation(); pickColor('#2E6BA8', this)"></button>
+      <button type="button" class="swatch" style="background:#5DADE2" title="ฟ้า" onclick="event.stopPropagation(); pickColor('#5DADE2', this)"></button>
+      <button type="button" class="swatch" style="background:#8E6CEF" title="ม่วง" onclick="event.stopPropagation(); pickColor('#8E6CEF', this)"></button>
+      <button type="button" class="swatch" style="background:#F29CB8" title="ชมพู" onclick="event.stopPropagation(); pickColor('#F29CB8', this)"></button>
+      <button type="button" class="swatch" style="background:#8D6E63" title="น้ำตาล" onclick="event.stopPropagation(); pickColor('#8D6E63', this)"></button>
+      <button type="button" class="swatch" style="background:#7F8C8D" title="เทา" onclick="event.stopPropagation(); pickColor('#7F8C8D', this)"></button>
+      <button type="button" class="swatch" style="background:#1A2B18" title="ดำ" onclick="event.stopPropagation(); pickColor('#1A2B18', this)"></button>
+    </div>
+    <div class="custom-color-row">
+      <label for="customColorInput">สีกำหนดเอง</label>
+      <input type="color" id="customColorInput" class="custom-color-native" value="#D64545" aria-label="เลือกสีกำหนดเอง" onclick="event.stopPropagation()" oninput="pickColor(this.value, null)" onchange="pickColor(this.value, null)">
+    </div>
+    <div class="size-presets">
+      <button type="button" class="sz-btn" data-sz="2" onclick="event.stopPropagation(); pickSize(2)"><span style="width:4px;height:4px;border-radius:50%;background:#1A2B18;"></span></button>
+      <button type="button" class="sz-btn active" data-sz="4" onclick="event.stopPropagation(); pickSize(4)"><span style="width:8px;height:8px;border-radius:50%;background:#1A2B18;"></span></button>
+      <button type="button" class="sz-btn" data-sz="8" onclick="event.stopPropagation(); pickSize(8)"><span style="width:12px;height:12px;border-radius:50%;background:#1A2B18;"></span></button>
+      <button type="button" class="sz-btn" data-sz="16" onclick="event.stopPropagation(); pickSize(16)"><span style="width:17px;height:17px;border-radius:50%;background:#1A2B18;"></span></button>
+    </div>
+    <input type="range" class="sz-slider" id="szSlider" min="1" max="28" value="4" onclick="event.stopPropagation()" oninput="pickSize(Number(this.value))">
   </div>
 
   <div class="toast" id="toast"></div>
@@ -808,6 +852,46 @@ function drawImageFitted(dataUrl) {
   im.src = dataUrl;
 }
 
+function renderVersionBar(s) {
+  const bar = document.getElementById('ctVerBar');
+  if (!bar) return;
+  const vers = Array.isArray(s && s.versions) ? s.versions : [];
+  if (vers.length <= 1) {
+    bar.classList.remove('show');
+    bar.innerHTML = '';
+    return;
+  }
+  if (s._activeVer === undefined) s._activeVer = Number(vers[0].version || 1);
+  bar.classList.add('show');
+  bar.innerHTML = vers.map((v, idx) => {
+    const vn = Number(v.version || (vers.length - idx));
+    const isActive = vn === Number(s._activeVer);
+    const label = idx === 0 ? `v${vn} (ล่าสุด)` : `v${vn} (เก่า)`;
+    return `<button type="button" class="ct-ver-pill ${isActive ? 'active' : ''}" onclick="switchSubmissionVersion(${vn})">${label}</button>`;
+  }).join('');
+}
+
+function switchSubmissionVersion(verNum) {
+  const s = submissions[stuIdx];
+  if (!s || !Array.isArray(s.versions)) return;
+  const target = s.versions.find(v => Number(v.version) === Number(verNum));
+  if (!target) return;
+  saveCanvasState();
+  s._activeVer = Number(verNum);
+  const fIds = String(target.file_ids || '').split(',').map(x => x.trim()).filter(Boolean);
+  const fNames = String(target.file_names || '').split(',').map(x => x.trim());
+  if (fIds.length) {
+    s.pages = fIds.map((fid, i) => ({ type: 'image', fileId: fid, name: fNames[i] || ('หน้า ' + (i + 1)) }));
+  } else if (target.link_url) {
+    s.pages = [{ type: 'link', url: target.link_url, name: 'ลิงก์งาน' }];
+  } else {
+    s.pages = [{ type: 'empty', name: 'ไม่มีไฟล์แนบในรอบนี้' }];
+  }
+  imgIdx = 0;
+  renderWorksheet();
+  showToast(`กำลังดูงานรอบ v${verNum}`);
+}
+
 function renderWorksheet() {
   if (!submissions.length) {
     drawStatusSheet('รอข้อมูลจากระบบ', 'กรุณาเปิดหน้าตรวจงานจากปุ่มในตารางคะแนนและสถานะงาน', ['ยังไม่มีรายการนักเรียนที่ส่งเข้ามา'], '', '');
@@ -816,6 +900,8 @@ function renderWorksheet() {
     return;
   }
   const s = submissions[stuIdx];
+  if (!s) return;
+  renderVersionBar(s);
   const pages = s.pages && s.pages.length ? s.pages : [{ type: 'empty', name: 'ไม่มีไฟล์แนบ' }];
   const p = pages[imgIdx] || pages[0];
 
@@ -879,15 +965,17 @@ function renderWorksheet() {
 }
 
 function switchStudent(delta) {
+  if (!submissions.length) return;
   saveCanvasState();
   stuIdx = (stuIdx + delta + submissions.length) % submissions.length;
   imgIdx = 0;
   renderWorksheet();
-  showToast(`สลับไปตรวจ ${submissions[stuIdx].name}`);
+  if (submissions[stuIdx]) showToast(`สลับไปตรวจ ${submissions[stuIdx].name}`);
 }
 
 function switchImage(delta) {
   const s = submissions[stuIdx];
+  if (!s || !Array.isArray(s.pages) || !s.pages.length) return;
   const next = imgIdx + delta;
   if (next < 0 || next >= s.pages.length) return;
   saveCanvasState();
@@ -896,8 +984,10 @@ function switchImage(delta) {
 }
 
 function syncCurrentMeta() {
-  submissions[stuIdx].score = Number(document.getElementById('scoreInput').value || 0);
-  submissions[stuIdx].comment = document.getElementById('commentInput').value;
+  const s = submissions[stuIdx];
+  if (!s) return;
+  s.score = Number(document.getElementById('scoreInput').value || 0);
+  s.comment = document.getElementById('commentInput').value;
 }
 
 function addQuickTag(txt) {
@@ -973,14 +1063,14 @@ function toggleTool(tool, btn) {
   if (currentTool === tool) {
     currentTool = null;
     btn.classList.remove('active');
-    closePopovers();
+    ctClosePopovers();
     syncCanvasMode();
     return;
   }
   currentTool = tool;
   document.querySelectorAll('.pk-tool').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  closePopovers();
+  ctClosePopovers();
   if (tool === 'shape') document.getElementById('shapePop').classList.add('open');
   syncCanvasMode();
 }
@@ -990,16 +1080,23 @@ function pickShape(shape, btn) {
   currentTool = 'shape';
   document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  closePopovers();
+  ctClosePopovers();
   syncCanvasMode();
 }
 
 function pickColor(hex, btn) {
+  if (!hex) return;
   currentColor = hex;
-  document.getElementById('colorTrigger').style.background = hex;
-  document.getElementById('penInkBand').setAttribute('fill', hex);
-  document.getElementById('bpBand').setAttribute('fill', hex);
-  document.getElementById('hlTipFill').setAttribute('fill', hex);
+  const trig = document.getElementById('colorTrigger');
+  if (trig) trig.style.background = hex;
+  const penB = document.getElementById('penInkBand');
+  if (penB) penB.setAttribute('fill', hex);
+  const bpB = document.getElementById('bpBand');
+  if (bpB) bpB.setAttribute('fill', hex);
+  const hlT = document.getElementById('hlTipFill');
+  if (hlT) hlT.setAttribute('fill', hex);
+  const inp = document.getElementById('customColorInput');
+  if (inp && /^#[0-9a-fA-F]{6}$/.test(hex)) inp.value = hex;
   document.querySelectorAll('.swatch').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
 }
@@ -1014,24 +1111,36 @@ function pickSize(sz) {
   document.querySelectorAll('.sz-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sz) === sz));
 }
 
-function togglePopover(id) {
+function ctTogglePopover(id) {
   const el = document.getElementById(id);
+  if (!el) return;
   const wasOpen = el.classList.contains('open');
-  closePopovers();
-  if (!wasOpen) el.classList.add('open');
+  ctClosePopovers();
+  if (!wasOpen) {
+    const tray = document.getElementById('pkTrayOuter');
+    if (tray) {
+      const r = tray.getBoundingClientRect();
+      const centerX = Math.max(120, Math.min(window.innerWidth - 120, r.left + r.width / 2));
+      const bottomPx = Math.max(96, window.innerHeight - r.top + 12);
+      el.style.left = centerX + 'px';
+      el.style.bottom = bottomPx + 'px';
+    }
+    el.classList.add('open');
+  }
 }
 
 /* CT_OUTSIDE_POPOVER_GUARD */
 document.addEventListener('click', function(ev) {
-  if (ev.target && ev.target.closest && (ev.target.closest('.gn-popover') || ev.target.closest('.pk-side-controls') || ev.target.closest('.pk-tool'))) return;
-  closePopovers();
+  const t = ev.target;
+  if (t && t.closest && (t.closest('#stylePop') || t.closest('#shapePop') || t.closest('.gn-popover') || t.closest('.pk-side-controls') || t.closest('.pk-tool'))) return;
+  ctClosePopovers();
 });
-function closePopovers() {
+function ctClosePopovers() {
   document.querySelectorAll('.gn-popover').forEach(p => p.classList.remove('open'));
 }
 
 function toggleTray() {
-  closePopovers();
+  ctClosePopovers();
   const outer = document.getElementById('pkTrayOuter');
   const pill = document.getElementById('trayToggle');
   pill.classList.toggle('tray-open', !outer.classList.toggle('hidden-tray'));
@@ -1115,7 +1224,7 @@ function drawShape(targetCtx, shape, x1, y1, x2, y2, color, size) {
 
 drawCanvas.addEventListener('pointerdown', (e) => {
   if (!currentTool) return;
-  closePopovers();
+  ctClosePopovers();
   drawCanvas.setPointerCapture(e.pointerId);
   const p = getPos(e);
   isDrawing = true;
@@ -1228,6 +1337,8 @@ window.addEventListener('resize', fitInitialZoom);
           linkUrl: link,
           statusText: st.status || 'ยังไม่ส่ง',
           pages: pages,
+          version: Number(st.version || 1),
+          versions: Array.isArray(st.versions) ? st.versions : [],
           drawData: {},
           hlData: {},
           raw: st
