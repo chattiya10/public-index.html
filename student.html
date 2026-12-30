@@ -2543,6 +2543,134 @@ aside.sidebar, #ptSidebar, #stSidebar {
   #ctGraderOverlay.open .ct-grader-close-bar { display: block; }
 </style>
 
+
+<style id="ct-v21-complete">
+  /* 1. Strict hide EVERYTHING except #loginView before teacher login */
+  body.ct-logged-out #viewDashboard,
+  body.ct-logged-out #ownerGlobalBar,
+  body.ct-logged-out section[id^="view"],
+  body.ct-logged-out #emPortalBentoWidget,
+  body.ct-logged-out .em-pbw-stats4,
+  body.ct-logged-out #emFloatingDock,
+  body.ct-logged-out #ctBellWrap,
+  body.ct-logged-out #ctHingeBtn,
+  body.ct-logged-out .app-main,
+  body.ct-logged-out .portal-main,
+  body.ct-logged-out .main-content {
+    display: none !important;
+  }
+  /* 2. Remove ugly refresh buttons from UI (kept in DOM so JS listeners never break) */
+  #refreshDashBtn, #ownerRefreshBtn {
+    display: none !important;
+  }
+  /* 3. Safe top spacing so notification bell & Hinge button never overlap KPI cards */
+  .ct-bell-wrap {
+    top: 10px !important;
+    right: 12px !important;
+    z-index: 9100 !important;
+  }
+  #emPortalBentoWidget {
+    margin-top: 52px !important;
+  }
+  @media (max-width: 768px) {
+    body:not(.ct-logged-out) {
+      padding-bottom: 120px !important;
+    }
+    section[id^="view"] {
+      padding-bottom: 110px !important;
+    }
+  }
+  /* 4. Hinge Drawer (ลิ้นชักบานพับ) containing BOTH main + secondary menus */
+  #ctHingeBtn {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    z-index: 9100;
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(26,43,24,0.12);
+    background: #FFFFFF;
+    color: #1A2B18;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(26,43,24,0.10);
+  }
+  #ctHingeBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: rgba(26,43,24,0.42);
+    display: none;
+  }
+  #ctHingeBackdrop.open { display: block; }
+  #ctHingeDrawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(300px, 84vw);
+    z-index: 9600;
+    background: #F4F7F3;
+    border-right: 1px solid rgba(26,43,24,0.10);
+    box-shadow: 12px 0 36px rgba(26,43,24,0.18);
+    transform: translateX(-105%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px 24px;
+    overflow-y: auto;
+  }
+  #ctHingeDrawer.open { transform: translateX(0); }
+  .ct-hd-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 14px;
+    border-bottom: 1px solid rgba(26,43,24,0.08);
+    margin-bottom: 12px;
+    color: #1A2B18;
+    font-weight: 800;
+    font-size: 15.5px;
+  }
+  .ct-hd-sec {
+    font-size: 11px;
+    font-weight: 700;
+    color: #6F8F5B;
+    letter-spacing: 0.4px;
+    padding: 8px 10px 4px;
+  }
+  .ct-hd-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: #1A2B18;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    margin-bottom: 3px;
+  }
+  .ct-hd-link:hover { background: #E4ECE1; }
+  .ct-hd-box {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1px solid rgba(26,43,24,0.08);
+  }
+</style>
+
 </head>
 <body>
   <input id="appBaseUrl" type="hidden" value="">
@@ -4485,6 +4613,41 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
       window.apiCall('markNotificationsRead', { role: 'STUDENT', userId: (window.stState && window.stState.student && window.stState.student.student_id) || 'ALL' }).then(loadNotifs).catch(function () {});
     });
     setTimeout(loadNotifs, 1200);
+  })();
+</script>
+
+
+<button type="button" id="ctHingeBtn" aria-label="เปิดเมนูหลัก">
+  <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="16" height="18" rx="3.5"/><path d="M10.5 6V4.5A1.5 1.5 0 0 1 12 3h4a1.5 1.5 0 0 1 1.5 1.5V6"/><path d="M10 13l2 2 4-4"/><path d="M10 18.5h8"/></svg>
+  <span>Classroom Trackers</span>
+</button>
+<div id="ctHingeBackdrop"></div>
+<aside id="ctHingeDrawer" aria-label="เมนูหลักและเมนูรอง">
+  <div class="ct-hd-brand"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="16" height="18" rx="3.5"/><path d="M10.5 6V4.5A1.5 1.5 0 0 1 12 3h4a1.5 1.5 0 0 1 1.5 1.5V6"/><path d="M10 13l2 2 4-4"/><path d="M10 18.5h8"/></svg><span>Classroom Trackers</span></div>
+  <div class="ct-hd-sec">เมนูหลัก (นักเรียน)</div>
+  <button type="button" class="ct-hd-link" data-ct-snav="work"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5L12 5l10 4.5-10 4.5L2 9.5z"/><path d="M6 11.5V16c0 1.8 2.7 3 6 3s6-1.2 6-3v-4.5"/><path d="M22 9.5V15"/></svg><span>งานของฉัน</span></button>
+  <button type="button" class="ct-hd-link" data-ct-snav="score"><span>คะแนนรายวิชา</span></button>
+  <button type="button" class="ct-hd-link" data-ct-snav="attendance"><span>ประวัติเข้าเรียน</span></button>
+  <button type="button" class="ct-hd-link" data-ct-snav="profile"><span>ข้อมูลส่วนตัว</span></button>
+  <div class="ct-hd-sec">เมนูรอง</div>
+  <a class="ct-hd-link" href="./register.html"><span>ลงทะเบียน / แก้ไขข้อมูล</span></a>
+  <a class="ct-hd-link" href="./index.html"><span>หน้าแรก</span></a>
+</aside>
+<script>
+  (function () {
+    var btn = document.getElementById('ctHingeBtn');
+    var bd = document.getElementById('ctHingeBackdrop');
+    var dr = document.getElementById('ctHingeDrawer');
+    if (btn) btn.addEventListener('click', function () { dr.classList.add('open'); bd.classList.add('open'); });
+    if (bd) bd.addEventListener('click', function () { dr.classList.remove('open'); bd.classList.remove('open'); });
+    dr.querySelectorAll('[data-ct-snav]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var tab = el.getAttribute('data-ct-snav');
+        var t = document.querySelector('[data-tab="' + tab + '"], [data-view="' + tab + '"], #tab-' + tab);
+        if (t) t.click();
+        dr.classList.remove('open'); bd.classList.remove('open');
+      });
+    });
   })();
 </script>
 

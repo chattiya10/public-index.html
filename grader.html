@@ -470,8 +470,8 @@
             <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
           <div class="stu-info-pill">
-            <div class="stu-name" id="topStuName">12. ชุตินันท์ · ม.5/1</div>
-            <div class="stu-idx" id="topStuIdx">นักเรียน 1 / 3 • English</div>
+            <div class="stu-name" id="topStuName">กำลังโหลดข้อมูล...</div>
+            <div class="stu-idx" id="topStuIdx">กำลังโหลด...</div>
           </div>
           <button class="stu-nav-btn" onclick="switchStudent(1)" title="นักเรียนคนถัดไป">
             <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
@@ -543,7 +543,7 @@
         </div>
 
         <button class="btn-dark" onclick="saveAndNext()">บันทึกและไปคนถัดไป ›</button>
-        <button class="btn-sage" onclick="saveCurrentOnly()">บันทึกเฉพาะคนนี้</button>
+        <button class="btn-sage" id="ctSaveOneBtn" onclick="saveCurrentOnly()">บันทึกเฉพาะคนนี้</button>
       </aside>
     </div>
 
@@ -705,35 +705,11 @@ const pCtx = previewCanvas.getContext('2d');
 const paperWrap = document.getElementById('paperWrap');
 const modePill = document.getElementById('modePill');
 
-/* Sample multi-student, multi-image dataset */
-const submissions = [
-  {
-    id: 's1', name: '12. ชุตินันท์ · ม.5/1', room: 'ม.5/1', score: 8,
-    comment: 'ตอบครบทั้ง 2 หน้า ลายมืออ่านง่าย',
-    pages: [
-      { title: 'Worksheet 1/2: Present Continuous', tint: '#E4ECE1', answers: ['is reading', 'are playing', 'am studying', 'is watching', 'is cooking', 'are listening'] },
-      { title: 'Worksheet 2/2: Negative & Question', tint: '#EAF0F6', answers: ['are not sleeping', 'Are / doing', 'is not raining', 'Is / coming', 'are writing', 'am eating'] }
-    ],
-    drawData: {}, hlData: {}
-  },
-  {
-    id: 's2', name: '13. ฉัตรติยา · ม.5/1', room: 'ม.5/1', score: 9,
-    comment: 'เก่งมาก! ระวังข้อ 4 ใช้ are นะ',
-    pages: [
-      { title: 'Worksheet 1/2: Present Continuous', tint: '#F6F0E4', answers: ['is reading', 'are playing', 'am studying', 'are watching', 'is cooking', 'are listening'] },
-      { title: 'Worksheet 2/2: Short Paragraphs', tint: '#EFEAF6', answers: ['She is reading now.', 'They are running.', 'I am learning English.', 'We are working.', 'He is drawing.', 'It is sleeping.'] }
-    ],
-    drawData: {}, hlData: {}
-  },
-  {
-    id: 's3', name: '67. ใบตวย · ม.5/1', room: 'ม.5/1', score: 10,
-    comment: 'ส่งครบถูกต้องทั้งหมดครับ',
-    pages: [
-      { title: 'Worksheet 1/1: Final Check', tint: '#E4ECE1', answers: ['is reading', 'are playing', 'am studying', 'are watching', 'is cooking', 'are listening'] }
-    ],
-    drawData: {}, hlData: {}
-  }
-];
+/* Real submission dataset injected via CT_GRADER_INIT from portal.html (ZERO fake worksheets) */
+let submissions = [];
+let realAssignment = { title: 'กำลังโหลดข้อมูลงาน...', course_name: '', max_score: 10 };
+let fileCache = {};
+let pendingReqs = {};
 
 let stuIdx = 0;
 let imgIdx = 0;
@@ -751,6 +727,9 @@ function pageKey() { return `${stuIdx}_${imgIdx}`; }
 
 function saveCanvasState() {
   const s = submissions[stuIdx];
+  if (!s) return;
+  s.drawData = s.drawData || {};
+  s.hlData = s.hlData || {};
   s.drawData[imgIdx] = drawCanvas.toDataURL();
   s.hlData[imgIdx] = hlCanvas.toDataURL();
 }
@@ -759,61 +738,141 @@ function restoreCanvasState() {
   ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
   hlCtx.clearRect(0, 0, hlCanvas.width, hlCanvas.height);
   const s = submissions[stuIdx];
-  if (s.drawData[imgIdx]) {
+  if (!s) return;
+  if (s.drawData && s.drawData[imgIdx]) {
     const img = new Image();
     img.onload = () => ctx.drawImage(img, 0, 0);
     img.src = s.drawData[imgIdx];
   }
-  if (s.hlData[imgIdx]) {
+  if (s.hlData && s.hlData[imgIdx]) {
     const hImg = new Image();
     hImg.onload = () => hlCtx.drawImage(hImg, 0, 0);
     hImg.src = s.hlData[imgIdx];
   }
 }
 
-function renderWorksheet() {
-  const s = submissions[stuIdx];
-  const p = s.pages[imgIdx];
+function drawStatusSheet(title, subtitle, lines, noteText, linkUrl) {
   bgCtx.fillStyle = '#FFFFFF';
   bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-  bgCtx.fillStyle = p.tint;
-  bgCtx.fillRect(0, 0, bgCanvas.width, 90);
+  bgCtx.fillStyle = '#E4ECE1';
+  bgCtx.fillRect(0, 0, bgCanvas.width, 108);
   bgCtx.fillStyle = '#1A2B18';
-  bgCtx.font = 'bold 25px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
-  bgCtx.fillText(p.title, 44, 46);
+  bgCtx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+  bgCtx.fillText(String(title || 'งานนักเรียน').slice(0, 42), 44, 52);
   bgCtx.fillStyle = '#556850';
-  bgCtx.font = '15.5px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
-  bgCtx.fillText(`${s.name}   •   รูปที่ ${imgIdx + 1} / ${s.pages.length}`, 44, 72);
+  bgCtx.font = '16px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+  bgCtx.fillText(String(subtitle || '').slice(0, 62), 44, 84);
 
-  let y = 165;
-  p.answers.forEach((ans, i) => {
-    bgCtx.fillStyle = '#263024';
-    bgCtx.font = '19px -apple-system, BlinkMacSystemFont, sans-serif';
-    bgCtx.fillText(`${i + 1}. Fill in the correct present continuous form:`, 48, y);
-    bgCtx.strokeStyle = '#E5EAE3';
-    bgCtx.lineWidth = 1.2;
-    bgCtx.beginPath();
-    bgCtx.moveTo(48, y + 40);
-    bgCtx.lineTo(712, y + 40);
-    bgCtx.stroke();
-    bgCtx.fillStyle = '#285291';
-    bgCtx.font = 'italic 22px Georgia, serif';
-    bgCtx.fillText('→  ' + ans, 80, y + 32);
+  let y = 175;
+  bgCtx.fillStyle = '#263024';
+  bgCtx.font = '19px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+  for (const ln of lines) {
+    bgCtx.fillText(String(ln).slice(0, 56), 48, y);
+    y += 42;
+  }
+  if (noteText) {
+    y += 20;
+    bgCtx.fillStyle = '#F4F7F3';
+    bgCtx.fillRect(44, y - 30, bgCanvas.width - 88, 130);
+    bgCtx.strokeStyle = '#6F8F5B';
+    bgCtx.lineWidth = 2;
+    bgCtx.strokeRect(44, y - 30, bgCanvas.width - 88, 130);
+    bgCtx.fillStyle = '#1A2B18';
+    bgCtx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+    bgCtx.fillText('ข้อความจากนักเรียน:', 60, y);
+    bgCtx.fillStyle = '#334155';
+    bgCtx.font = '17px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+    bgCtx.fillText(String(noteText).slice(0, 58), 60, y + 36);
     y += 120;
-  });
-
+  }
+  if (linkUrl) {
+    y += 20;
+    bgCtx.fillStyle = '#1D4ED8';
+    bgCtx.font = '16px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+    bgCtx.fillText('ลิงก์แนบ: ' + String(linkUrl).slice(0, 56), 48, y);
+  }
   bgCtx.fillStyle = '#849080';
-  bgCtx.font = '13.5px -apple-system, BlinkMacSystemFont, sans-serif';
-  bgCtx.fillText('Classroom Trackers • ไฮไลต์เป็นเลเยอร์โปร่งแสงแยกต่างหาก ทับหลายรอบก็ยังอ่านตัวหนังสือชัด', 44, 946);
+  bgCtx.font = '13.5px -apple-system, BlinkMacSystemFont, "Noto Sans Thai", sans-serif';
+  bgCtx.fillText('Classroom Trackers • ข้อมูลจริงจากระบบ', 44, 946);
+}
+
+function drawImageFitted(dataUrl) {
+  const im = new Image();
+  im.onload = () => {
+    bgCtx.fillStyle = '#FFFFFF';
+    bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+    const scale = Math.min(bgCanvas.width / im.width, bgCanvas.height / im.height);
+    const dw = im.width * scale;
+    const dh = im.height * scale;
+    bgCtx.drawImage(im, (bgCanvas.width - dw) / 2, (bgCanvas.height - dh) / 2, dw, dh);
+  };
+  im.src = dataUrl;
+}
+
+function renderWorksheet() {
+  if (!submissions.length) {
+    drawStatusSheet('รอข้อมูลจากระบบ', 'กรุณาเปิดหน้าตรวจงานจากปุ่มในตารางคะแนนและสถานะงาน', ['ยังไม่มีรายการนักเรียนที่ส่งเข้ามา'], '', '');
+    document.getElementById('topStuName').textContent = 'ยังไม่มีข้อมูล';
+    document.getElementById('topStuIdx').textContent = '0 / 0';
+    return;
+  }
+  const s = submissions[stuIdx];
+  const pages = s.pages && s.pages.length ? s.pages : [{ type: 'empty', name: 'ไม่มีไฟล์แนบ' }];
+  const p = pages[imgIdx] || pages[0];
+
+  const maxSc = Number(realAssignment.max_score || realAssignment.maxScore || s.max_score || s.maxScore || 10);
+  const subLabel = `${s.name} • ${s.room || '-'}`;
+  const assignTitle = realAssignment.title || 'ชิ้นงาน';
+
+  if (p.type === 'image' && p.fileId) {
+    if (fileCache[p.fileId]) {
+      drawImageFitted(fileCache[p.fileId]);
+    } else if (String(p.fileId).startsWith('line_msg:')) {
+      drawStatusSheet(assignTitle, subLabel, [
+        'นักเรียนส่งรูปภาพ/ไฟล์ผ่านแชท LINE',
+        `ไฟล์: ${p.name || p.fileId}`,
+        'สถานะ: ส่งแล้ว (รอบันทึกรูปลง 400GB Drive Proxy)'
+      ], s.studentNote, s.linkUrl);
+    } else {
+      drawStatusSheet(assignTitle, subLabel, ['กำลังโหลดไฟล์งานจริงจากพื้นที่จัดเก็บ...', `ไฟล์: ${p.name || p.fileId}`], '', '');
+      const reqId = 'REQ_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      pendingReqs[reqId] = p.fileId;
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          type: 'CT_GRADER_LOAD_FILE',
+          requestId: reqId,
+          submissionId: s.submissionId,
+          fileId: p.fileId,
+          variant: 'original'
+        }, '*');
+      }
+    }
+  } else if (p.type === 'link') {
+    drawStatusSheet(assignTitle, subLabel, [
+      `สถานะ: ${s.statusText || 'ส่งแล้ว'}`,
+      'นักเรียนส่งเป็นลิงก์ (ไม่มีรูปภาพแนบให้ขีดเขียน)'
+    ], s.studentNote, p.url);
+  } else {
+    drawStatusSheet(assignTitle, subLabel, [
+      `สถานะ: ${s.statusText || 'ยังไม่ส่ง'}`,
+      'ไม่มีไฟล์แนบในระบบ (อาจส่งงานด้วยตนเอง/ส่งมือ)',
+      'ครูผู้สอนสามารถกรอกคะแนนและคอมเมนต์ด้านขวาได้เลยครับ'
+    ], s.studentNote, s.linkUrl);
+  }
 
   document.getElementById('topStuName').textContent = s.name;
-  document.getElementById('topStuIdx').textContent = `นักเรียน ${stuIdx + 1} / ${submissions.length} • English`;
-  document.getElementById('csRoom').textContent = s.room;
-  document.getElementById('scoreInput').value = s.score;
-  document.getElementById('commentInput').value = s.comment;
-  document.getElementById('imgPageBadge').textContent = `รูปที่ ${imgIdx + 1} / ${s.pages.length}`;
+  document.getElementById('topStuIdx').textContent = `นักเรียน ${stuIdx + 1} / ${submissions.length} • ${assignTitle.slice(0, 24)}`;
+  document.getElementById('csRoom').textContent = s.room || '-';
+  document.getElementById('scoreInput').value = s.score !== undefined && s.score !== null ? s.score : '';
+  document.getElementById('commentInput').value = s.comment || '';
+  const maxSpan = document.querySelector('#scoreInput')?.parentElement;
+  if (maxSpan) {
+    const mNode = Array.from(maxSpan.childNodes).find(n => n.nodeType === 3 && n.textContent.includes('คะแนน'));
+    if (mNode) mNode.textContent = ` / ${maxSc} คะแนน`;
+  }
+  document.getElementById('imgPageBadge').textContent = `หน้า ${imgIdx + 1} / ${pages.length}`;
   document.getElementById('imgPrevBtn').disabled = imgIdx <= 0;
-  document.getElementById('imgNextBtn').disabled = imgIdx >= s.pages.length - 1;
+  document.getElementById('imgNextBtn').disabled = imgIdx >= pages.length - 1;
 
   restoreCanvasState();
   history = [];
@@ -849,9 +908,37 @@ function addQuickTag(txt) {
 }
 
 function saveCurrentOnly() {
+  if (!submissions.length) return;
   saveCanvasState();
   syncCurrentMeta();
-  showToast(`บันทึกผลตรวจ ${submissions[stuIdx].name} (${submissions[stuIdx].score}/10)`);
+  const s = submissions[stuIdx];
+  const scoreVal = document.getElementById('scoreInput').value;
+  const commentVal = document.getElementById('commentInput').value;
+  const curPage = (s.pages && s.pages[imgIdx]) || null;
+  let checkedBase64 = '';
+  try {
+    const temp = document.createElement('canvas');
+    temp.width = bgCanvas.width; temp.height = bgCanvas.height;
+    const tc = temp.getContext('2d');
+    tc.drawImage(bgCanvas, 0, 0);
+    tc.globalAlpha = 0.32;
+    tc.drawImage(hlCanvas, 0, 0);
+    tc.globalAlpha = 1;
+    tc.drawImage(drawCanvas, 0, 0);
+    if (s.drawData[imgIdx] || s.hlData[imgIdx]) checkedBase64 = temp.toDataURL('image/png').split(',')[1] || '';
+  } catch (e) {}
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({
+      type: 'CT_GRADER_SAVE',
+      student: s.raw,
+      score: scoreVal,
+      comment: commentVal,
+      assignment: realAssignment,
+      originalFileId: (curPage && curPage.fileId) || '',
+      checkedImageBase64: checkedBase64
+    }, '*');
+  }
+  showToast(`กำลังบันทึก ${s.name}...`);
 }
 
 function saveAndNext() {
@@ -1110,43 +1197,91 @@ window.addEventListener('resize', fitInitialZoom);
 </script>
 
 <script>
+  window.addEventListener('message', function (ev) {
+    var msg = ev.data || {};
+    if (msg.type === 'CT_GRADER_INIT') {
+      realAssignment = msg.assignment || { title: 'ชิ้นงาน', max_score: 10 };
+      var rawList = Array.isArray(msg.students) ? msg.students : [];
+      submissions = rawList.map(function (st, i) {
+        var fids = String(st.file_ids || st.fileIds || '').split(',').map(function(x){return x.trim();}).filter(Boolean);
+        var fnames = String(st.file_names || st.fileNames || '').split(',').map(function(x){return x.trim();});
+        var link = String(st.link_url || st.linkUrl || '').trim();
+        var pages = [];
+        fids.forEach(function (fid, idx) { pages.push({ type: 'image', fileId: fid, name: fnames[idx] || ('ไฟล์ ' + (idx + 1)) }); });
+        if (link && !pages.length) pages.push({ type: 'link', url: link, name: 'ลิงก์แนบ' });
+        if (!pages.length) pages.push({ type: 'empty', name: 'ไม่มีไฟล์แนบ' });
+        var no = st.studentNo || st.student_no || '';
+        var nm = st.displayName || st.student_name || st.name || 'นักเรียน';
+        return {
+          id: st.student_id || st.studentId || ('s' + i),
+          submissionId: st.submission_id || st.submissionId || '',
+          name: (no ? no + '. ' : '') + nm,
+          room: st.classroom || '',
+          score: st.score !== undefined && st.score !== null ? st.score : '',
+          max_score: st.max_score || st.maxScore || realAssignment.max_score || 10,
+          comment: st.teacher_comment || st.teacherComment || '',
+          studentNote: st.student_note || st.studentNote || '',
+          linkUrl: link,
+          statusText: st.status || 'ยังไม่ส่ง',
+          pages: pages,
+          drawData: {},
+          hlData: {},
+          raw: st
+        };
+      });
+      stuIdx = Math.max(0, Math.min(msg.startIndex || 0, Math.max(0, submissions.length - 1)));
+      imgIdx = 0;
+      renderWorksheet();
+    } else if (msg.type === 'CT_GRADER_FILE_DATA' && msg.requestId && pendingReqs[msg.requestId]) {
+      var fid = pendingReqs[msg.requestId];
+      delete pendingReqs[msg.requestId];
+      var d = msg.data || {};
+      var url = d.dataUrl || d.url || (d.base64 ? ('data:' + (d.mimeType || 'image/jpeg') + ';base64,' + d.base64) : '');
+      if (msg.ok && url) {
+        fileCache[fid] = url;
+        drawImageFitted(url);
+      } else {
+        drawStatusSheet(realAssignment.title || 'งานนักเรียน', (submissions[stuIdx] && submissions[stuIdx].name) || '', ['เปิดไฟล์ไม่สำเร็จ: ' + (msg.error || d.error || 'ไม่พบไฟล์ในพื้นที่จัดเก็บ')], '', '');
+      }
+    } else if (msg.type === 'CT_GRADER_SAVE_RESULT') {
+      showToast(msg.ok ? 'บันทึกคะแนนและคอมเมนต์แล้ว' : ('บันทึกไม่สำเร็จ: ' + (msg.error || '')));
+    }
+  });
+</script>
+
+
+<script>
   (function () {
-    window.addEventListener('message', function (ev) {
-      var msg = ev.data || {};
-      if (msg.type === 'CT_GRADER_INIT' && Array.isArray(msg.students) && msg.students.length) {
-        window.__ctGraderStudents = msg.students;
-        window.__ctGraderAssign = msg.assignment || null;
-        window.__ctGraderIdx = Math.max(0, Math.min(msg.startIndex || 0, msg.students.length - 1));
-        var titleEl = document.querySelector('.top-title, .assign-title, #assignTitle');
-        if (titleEl && msg.assignment && msg.assignment.title) titleEl.textContent = msg.assignment.title;
-        var stCount = document.getElementById('studentCounter');
-        var cur = msg.students[window.__ctGraderIdx];
-        if (stCount) stCount.textContent = (cur.displayName || cur.student_name || 'นักเรียน') + ' (' + (window.__ctGraderIdx + 1) + '/' + msg.students.length + ')';
-        var cmtEl = document.getElementById('commentInput');
-        if (cmtEl) cmtEl.value = cur.teacherComment || cur.teacher_comment || '';
-        var scEl = document.getElementById('scoreInput');
-        if (scEl) scEl.value = (cur.score !== undefined && cur.score !== null) ? cur.score : '';
+    var timer = null;
+    function setAsPill(txt, color) {
+      var el = document.getElementById('ctGraderAutosavePill');
+      if (el) { el.textContent = txt; el.style.color = color || '#6F8F5B'; }
+    }
+    window.scheduleGraderAutosave = function () {
+      if (typeof submissions === "undefined" || !submissions.length) return;
+      setAsPill('กำลังรอบันทึกอัตโนมัติ...', '#B45309');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        setAsPill('กำลังบันทึกอัตโนมัติ...', '#6F8F5B');
+        if (typeof saveCurrentOnly === 'function') saveCurrentOnly();
+      }, 1500);
+    };
+    ['scoreInput', 'commentInput'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', window.scheduleGraderAutosave);
+        el.addEventListener('change', window.scheduleGraderAutosave);
       }
     });
-    document.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('#btnSaveGrade, [data-action="save-grade"], .btn-save') : null;
-      if (!t || !window.parent || window.parent === window) return;
-      var scEl = document.getElementById('scoreInput');
-      var cmtEl = document.getElementById('commentInput');
-      var list = window.__ctGraderStudents || [];
-      var cur = list[window.__ctGraderIdx || 0] || {};
-      window.parent.postMessage({
-        type: 'CT_GRADER_SAVE',
-        student: cur,
-        score: scEl ? scEl.value : '',
-        comment: cmtEl ? cmtEl.value : '',
-        assignment: window.__ctGraderAssign || null,
-      }, '*');
+    document.addEventListener('pointerup', function (ev) {
+      if (ev.target && (ev.target.id === 'drawCanvas' || ev.target.id === 'hlCanvas')) {
+        window.scheduleGraderAutosave();
+      }
     });
-    document.addEventListener('click', function (ev) {
-      var closeBtn = ev.target && ev.target.closest ? ev.target.closest('.btn-close, #btnClose, [data-action="close"]') : null;
-      if (closeBtn && window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'CT_GRADER_CLOSE' }, '*');
+    window.addEventListener('message', function (ev) {
+      var m = ev.data || {};
+      if (m.type === 'CT_GRADER_SAVE_RESULT') {
+        setAsPill(m.ok ? 'บันทึกอัตโนมัติแล้ว' : 'บันทึกไม่สำเร็จ', m.ok ? '#15803D' : '#DC2626');
       }
     });
   })();
