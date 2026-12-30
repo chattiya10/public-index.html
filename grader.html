@@ -386,7 +386,7 @@
     padding: 13px 15px;
     box-shadow: 0 16px 40px rgba(20,34,18,0.18);
     border: 1px solid var(--line);
-    z-index: 50;
+    z-index: 120;
     opacity: 0;
     pointer-events: none;
     transition: all 0.16s ease;
@@ -642,9 +642,9 @@
 
         <!-- Palette & Active Color & Size -->
         <div class="pk-side-controls">
-          <button class="pk-color-btn" id="colorTrigger" onclick="togglePopover('stylePop')" title="สีปัจจุบัน"></button>
-          <button class="pk-palette-btn" onclick="togglePopover('stylePop')" title="จานสีทั้งหมด"></button>
-          <button class="pk-size-btn" onclick="togglePopover('stylePop')" title="ขนาดเส้น">
+          <button type="button" class="pk-color-btn" id="colorTrigger" onclick="event.stopPropagation(); togglePopover('stylePop')" title="สีปัจจุบัน"></button>
+          <button type="button" class="pk-palette-btn" onclick="event.stopPropagation(); togglePopover('stylePop')" title="จานสีทั้งหมด"></button>
+          <button type="button" class="pk-size-btn" onclick="event.stopPropagation(); togglePopover('stylePop')" title="ขนาดเส้น">
             <span class="size-dot" id="sizeDot" style="width:7px;height:7px;"></span>
           </button>
         </div>
@@ -677,9 +677,8 @@
         <button class="swatch" style="background:#F29CB8" onclick="pickColor('#F29CB8', this)"></button>
         <button class="swatch" style="background:#6F8F5B" onclick="pickColor('#6F8F5B', this)"></button>
         <button class="swatch" style="background:#1A2B18" onclick="pickColor('#1A2B18', this)"></button>
-        <label class="custom-color-label" title="เลือกสีเองจากจานสี">
-          <input type="color" value="#D64545" oninput="pickColor(this.value, null)">
-        </label>
+        <button type="button" class="custom-color-label" title="เลือกสีเองจากจานสี" onclick="document.getElementById('customColorInput')?.click()"></button>
+        <input type="color" id="customColorInput" value="#D64545" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;" oninput="pickColor(this.value, null)" onchange="pickColor(this.value, null)">
       </div>
       <div class="size-presets">
         <button class="sz-btn" data-sz="2" onclick="pickSize(2)"><span style="width:4px;height:4px;border-radius:50%;background:#1A2B18;"></span></button>
@@ -1022,6 +1021,11 @@ function togglePopover(id) {
   if (!wasOpen) el.classList.add('open');
 }
 
+/* CT_OUTSIDE_POPOVER_GUARD */
+document.addEventListener('click', function(ev) {
+  if (ev.target && ev.target.closest && (ev.target.closest('.gn-popover') || ev.target.closest('.pk-side-controls') || ev.target.closest('.pk-tool'))) return;
+  closePopovers();
+});
 function closePopovers() {
   document.querySelectorAll('.gn-popover').forEach(p => p.classList.remove('open'));
 }

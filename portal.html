@@ -6937,7 +6937,7 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
         const btnHtml = isQuizRow
           ? `<button type="button" class="rev-tool-btn" data-rev-quiz-aid="${revEscape(revAssignId)}" data-rev-quiz-title="${revEscape(revAssignTitle)}">ตรวจแบบทดสอบ</button>`
           : (it.submission_id
-            ? `<button type="button" class="rev-tool-btn" onclick="openReviewModal(${idxInAll})">ตรวจ</button>`
+            ? `<button type="button" class="rev-tool-btn" data-ct-rev-sub-idx="${idxInAll}">ตรวจ</button>`
             : '<span style="font-size:12px;color:#94A3B8;">ยังไม่ส่ง</span>');
         return `<tr>
           <td>${revEscape(__fmtNo(it.student_no))}</td>
@@ -8067,8 +8067,10 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
         }
         tbody.innerHTML = filtered.map((st) => {
           const flags = [];
-          if (st.line_linked) flags.push('LINE');
-          if (st.classroom_linked) flags.push('CR');
+          const hasLine = Boolean(st.line_linked || /^U[0-9a-fA-F]{20,}$/.test(String(st.line_user_id || '').trim()));
+          const hasCR = Boolean(st.classroom_linked || String(st.classroom_user_id || '').trim());
+          if (hasLine) flags.push('LINE');
+          if (hasCR) flags.push('CR');
           const statusText = flags.length ? flags.join(' · ') : 'ยังไม่ผูก';
           return '<tr>'
             + '<td style="text-align:center;">' + esc_(__fmtNo(st.student_no) || '-') + '</td>'
@@ -8935,9 +8937,62 @@ function __fmtNo(v){const s=String(v==null?'':v).trim();return s?s.replace(/^(\d
         } catch (e) {}
       };
     }
+    function openCtGraderFromReview(idxInAll) {
+      if (!overlay || !frame) return;
+      var srcList = (typeof revAllItems !== 'undefined' && Array.isArray(revAllItems)) ? revAllItems : (window.__revAllItems || []);
+      if (!srcList.length) {
+        if (typeof openReviewModal === 'function') openReviewModal(idxInAll);
+        return;
+      }
+      var sel = document.getElementById('revAssignSelect');
+      var aid = sel ? sel.value : '';
+      var atitle = (sel && sel.selectedIndex >= 0) ? sel.options[sel.selectedIndex].text : 'ตรวจงาน';
+      var mapped = srcList.map(function (it) {
+        return {
+          studentId: it.student_id || '',
+          student_id: it.student_id || '',
+          studentNo: it.student_no || '',
+          student_no: it.student_no || '',
+          displayName: it.student_name || '',
+          display_name: it.student_name || '',
+          classroom: it.classroom || '',
+          email: it.email || '',
+          status: it.status || 'NOT_SUBMITTED',
+          score: it.score !== undefined ? it.score : '',
+          maxScore: it.max_score || 0,
+          submission_id: it.submission_id || '',
+          file_ids: it.file_ids || '',
+          fileIds: it.file_ids || '',
+          checked_file_id: it.checked_file_id || '',
+          checkedFileId: it.checked_file_id || '',
+          link_url: it.link_url || '',
+          linkUrl: it.link_url || '',
+          student_note: it.student_note || '',
+          studentNote: it.student_note || '',
+          teacher_comment: it.teacher_comment || '',
+          teacherComment: it.teacher_comment || '',
+          version: it.version || 1,
+        };
+      });
+      var meta = { assignmentId: aid, title: atitle, maxScore: (mapped[idxInAll] && mapped[idxInAll].maxScore) || 0 };
+      frame.src = './grader.html?v=' + Date.now();
+      overlay.classList.add('open');
+      frame.onload = function () {
+        try {
+          frame.contentWindow.postMessage({
+            type: 'CT_GRADER_INIT',
+            students: mapped,
+            assignment: meta,
+            startIndex: idxInAll || 0,
+          }, '*');
+        } catch (e) {}
+      };
+    }
     document.addEventListener('click', function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('[data-ct-review-idx]') : null;
-      if (btn) openCtGrader(Number(btn.getAttribute('data-ct-review-idx') || 0));
+      if (btn) { openCtGrader(Number(btn.getAttribute('data-ct-review-idx') || 0)); return; }
+      var rbtn = ev.target && ev.target.closest ? ev.target.closest('[data-ct-rev-sub-idx]') : null;
+      if (rbtn) { openCtGraderFromReview(Number(rbtn.getAttribute('data-ct-rev-sub-idx') || 0)); }
     });
     function closeGrader() {
       if (overlay) overlay.classList.remove('open');
